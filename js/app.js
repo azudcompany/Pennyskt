@@ -100,12 +100,12 @@ function applyScroll() {
   const s = walk.style;
   s.setProperty('--p', walkP.toFixed(4));
   s.setProperty('--v', v.toFixed(4));
-  s.setProperty('--q', smooth(q).toFixed(4));
-  rackShown = smooth((q - 0.12) / 0.55);
+  s.setProperty('--q', smooth(q / 0.6).toFixed(4));
+  rackShown = smooth((q - 0.08) / 0.4);
   s.setProperty('--r', rackShown.toFixed(4));
-  s.setProperty('--u', smooth((q - 0.5) / 0.5).toFixed(4));
+  s.setProperty('--u', smooth((q - 0.45) / 0.45).toFixed(4));
   walk.classList.toggle('past-copy', walkP > 0.26);
-  setLive(q > 0.55);
+  setLive(q > 0.5);
   introQ = smooth(q / 0.9);
   rack?.intro?.(introQ);
   rack?.hold?.(rackShown <= 0);  // mientras no se ve, el 3D no dibuja: el video queda con todo el procesador
