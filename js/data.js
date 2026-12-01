@@ -10,6 +10,10 @@ export const ASSETS = {
   localBlur: CDN + 'cac23962-9851-4965-95f3-694d19dbb1b5.webp',
   campaign: CDN + 'f94af7b0-a6b4-4040-be31-0f7e89555440.webp',
   campaignMobile: CDN + '145f2000-94b5-4bb7-8d83-7143a80fe962.webp',
+  // Recorrido de cámara hasta el perchero (generado con IA). Cada 4 cuadros hay un cuadro clave para que avance suave con el scroll.
+  walkVideo: CDN + '73436f00-939e-4f57-ac33-04c614dc53c3.mp4',
+  walkVideoSmall: CDN + '3a8677cb-7427-403f-9d58-dec2dbf9f7c3.mp4',
+  rackBg: CDN + 'd0b8f6bb-4b33-4031-b7dc-40dad1be2d2a.webp',
 };
 
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];

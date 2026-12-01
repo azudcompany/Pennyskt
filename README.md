@@ -6,6 +6,7 @@ Hecho por **AZUD**.
 
 ## Qué tiene
 
+- **Entrada al local con la cámara ligada al scroll**: al bajar, la cámara gira hacia el perchero de la izquierda y de ahí sale el perchero 3D. Es un video generado con IA que avanza cuadro a cuadro con el scroll (si no carga, la foto hace el mismo recorrido con CSS).
 - **Perchero 3D** (three.js r186): cada prenda es una malla curvada con su foto de frente y de espalda, colgada de una percha que se balancea. Se arrastra con el mouse o el dedo, con las flechas del teclado o con el gesto lateral del trackpad. Tocando la prenda del centro se da vuelta.
 - **Plan B sin 3D**: si el navegador no tiene WebGL, si three.js no carga o si las fotos tardan más de 15 segundos, el perchero pasa a una fila de prendas en 2D. Nunca queda trabado.
 - **Detalle de prenda** con visor 3D que se gira, foto puesta, talles, guía de talles y "Combinalo con". Cada prenda tiene su propio link (`#prenda-astro`).

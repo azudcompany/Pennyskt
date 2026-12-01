@@ -1,6 +1,6 @@
 // Tienda Penny SKT: catálogo, perchero, detalle, bolsa.
 // El perchero 3D se carga aparte (js/rack3d.js) y si no puede arrancar se usa una fila de prendas en 2D.
-import { PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT } from './data.js';
+import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT } from './data.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -34,20 +34,48 @@ if (!reduceMotion) {
   }, 4200);
 }
 
-/* ---------- entrada al local (zoom ligado al scroll) ---------- */
+/* ---------- entrada al local: la cámara gira hacia el perchero al bajar ----------
+   El video no se reproduce solo: cada posición del scroll es un cuadro. Si el video no carga,
+   la foto hace el mismo recorrido con CSS (paneo a la izquierda y acercamiento). */
 const walk = $('#walk');
-let ticking = false;
+const walkVideo = $('#walkVideo');
+let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0;
+function walkProgress() {
+  const r = walk.getBoundingClientRect();
+  return Math.min(1, Math.max(0, -r.top / (walk.offsetHeight - innerHeight)));
+}
+function seekTo(t) { pending = t; if (!walkVideo.seeking) walkVideo.currentTime = t; }
+walkVideo.addEventListener('seeked', () => { if (Math.abs(walkVideo.currentTime - pending) > 0.01) walkVideo.currentTime = pending; });
+function easeVideo() {
+  if (vRaf) return;
+  const step = () => {
+    const d = vTarget - vCur;
+    vCur = Math.abs(d) < 0.004 ? vTarget : vCur + d * 0.2;
+    seekTo(vCur);
+    vRaf = vCur === vTarget ? 0 : requestAnimationFrame(step);
+  };
+  vRaf = requestAnimationFrame(step);
+}
 function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => {
-    const r = walk.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, -r.top / (walk.offsetHeight - innerHeight)));
-    walk.style.setProperty('--p', p.toFixed(3));
+    walkP = walkProgress();
+    walk.style.setProperty('--p', walkP.toFixed(3));
+    if (videoReady) { vTarget = walkP * Math.max(0, walkVideo.duration - 0.04); easeVideo(); }
     ticking = false;
   });
 }
-if (!reduceMotion) addEventListener('scroll', onScroll, { passive: true });
+if (!reduceMotion) {
+  addEventListener('scroll', onScroll, { passive: true });
+  walkVideo.addEventListener('loadeddata', () => { videoReady = true; walk.classList.add('has-video'); onScroll(); }, { once: true });
+  walkVideo.addEventListener('error', () => { videoReady = false; walk.classList.remove('has-video'); });
+  walkVideo.src = innerWidth < 760 ? ASSETS.walkVideoSmall : ASSETS.walkVideo;
+  walkVideo.load();
+  // iOS solo decodifica cuadros de un video que alguna vez arrancó.
+  walkVideo.play().then(() => walkVideo.pause()).catch(() => {});
+  onScroll();
+}
 
 /* ---------- paneles laterales ---------- */
 const scrim = $('#scrim');

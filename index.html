@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
+<link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
@@ -49,17 +50,19 @@
 <section class="walk" id="walk" aria-label="Entrada al local">
   <div class="walk-stage">
     <img class="walk-img" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp" alt="Interior del local de Penny SKT con percheros, tablas de skate y el cartel de neón">
+    <video class="walk-video" id="walkVideo" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
     <div class="walk-shade"></div>
     <div class="walk-copy wrap">
       <h1>Pasá, está abierto</h1>
       <p>Diseños propios hechos en Mendoza. Elegí tu buzo del perchero como si estuvieras en el local.</p>
       <a class="btn light" href="#perchero">Ir al perchero</a>
     </div>
-    <p class="walk-note">Foto ilustrativa. En la web final va el video del local, que avanza al bajar.</p>
+    <p class="walk-note">Animación hecha con IA a partir de una foto ilustrativa. En la web final va un video grabado en el local.</p>
+    <p class="walk-arrive" aria-hidden="true">Este es el perchero. Seguí bajando y elegí.</p>
   </div>
 </section>
 
-<section class="rack-sec" id="perchero" style="background-image:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/cac23962-9851-4965-95f3-694d19dbb1b5.webp')">
+<section class="rack-sec" id="perchero" style="background-image:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/d0b8f6bb-4b33-4031-b7dc-40dad1be2d2a.webp')">
   <div class="wrap rack-head">
     <div>
       <h2>Buzos y camperas</h2>
