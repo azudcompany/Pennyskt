@@ -6,7 +6,7 @@
 <title>Penny SKT · Buzos y camperas</title>
 <meta name="description" content="Buzos, hoodies y camperas de diseño propio. Marca de Mendoza desde 2021. Envío gratis a sucursal desde $120.000.">
 <meta property="og:title" content="Penny SKT · Buzos y camperas">
-<meta property="og:description" content="Elegí tu buzo del perchero como si estuvieras en el local.">
+<meta property="og:description" content="Entrá al local de Arístides 415 y elegí tu buzo del perchero.">
 <meta property="og:image" content="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/f94af7b0-a6b4-4040-be31-0f7e89555440.webp">
 <meta name="theme-color" content="#1d1b18">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
-<link rel="preload" as="image" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp">
+<link rel="preload" as="image" media="(max-aspect-ratio: 9/10)" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/68ab5562-37e7-413d-a3e9-c00efbbce67d.webp">
+<link rel="preload" as="image" media="(min-aspect-ratio: 9/10)" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/15874739-98ee-4356-9fc0-ef869a9d334c.webp">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
@@ -47,49 +48,70 @@
 </header>
 
 <main id="top">
-<!-- Entrada y perchero son la misma escena: la cámara gira hacia el riel y ese riel se vuelve el perchero 3D. -->
-<section class="walk" id="walk" aria-label="Entrada al local y perchero">
+<!-- Una sola escena: el frente del local, la puerta que se abre y la pared con el caño.
+     Las prendas cuelgan de ese caño desde que se ven a través de la puerta, y ahí mismo se eligen. -->
+<section class="walk" id="walk" aria-label="Frente del local y perchero">
   <span class="walk-anchor" id="perchero"></span>
-  <div class="walk-stage" id="stage">
-    <img class="walk-img" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp" alt="Interior del local de Penny SKT con percheros, tablas de skate y el cartel de neón">
-    <video class="walk-video" id="walkVideo" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-    <img class="walk-blur" id="walkBlur" alt="" aria-hidden="true">
-    <div class="walk-shade"></div>
-    <div class="walk-dim"></div>
-    <div class="walk-copy wrap">
-      <h1>Pasá, está abierto</h1>
-      <p>Diseños propios hechos en Mendoza. Bajá y elegí tu buzo del perchero, como en el local.</p>
+  <div class="stage" id="stage">
+    <div class="interior" id="interior">
+      <img class="int-img" id="intImg" alt="Pared del local con el caño del perchero">
+      <div class="rail" id="rail" tabindex="0" role="listbox" aria-label="Perchero. Usá las flechas para pasar las prendas, Enter para ver el detalle y la barra espaciadora para darla vuelta">
+        <div class="rail-track" id="railTrack"></div>
+      </div>
+    </div>
+    <div class="facade" id="facade" aria-hidden="true">
+      <img class="fac-img" id="facImg" alt="">
+      <div class="fac-night"></div>
+      <div class="fac-glow" id="facGlow"></div>
+      <div class="door" id="door"></div>
+    </div>
+    <div class="stage-shade"></div>
+
+    <p class="clock" id="clock"><i></i><span id="clockTxt">9:58, cerrado</span></p>
+    <div class="hero-copy wrap" id="heroCopy">
+      <p class="hero-place">Arístides 415, Mendoza</p>
+      <h1><span class="h-closed">Abrimos en un minuto</span><span class="h-open">Pasá, está abierto</span></h1>
+      <p class="hero-sub">Diseños propios hechos en Mendoza. Bajá, entrá y elegí tu buzo del perchero.</p>
       <a class="btn light" href="#perchero">Ir al perchero</a>
     </div>
-    <p class="walk-note">Animación hecha con IA a partir de una foto ilustrativa. En la web final va un video grabado en el local.</p>
+    <p class="scroll-cue" id="scrollCue">Bajá para abrir</p>
+    <p class="scene-note">Frente y pared recreados con IA a partir del local real</p>
 
-    <div class="rack-layer" id="rackLayer" inert>
-      <div class="rack" id="rack" tabindex="0" role="listbox" aria-label="Perchero. Usá las flechas para cambiar de prenda y Enter para ver el detalle"></div>
-      <div class="fallback" id="fallback"></div>
-      <div class="rack-msg" id="rackMsg" role="status"><span id="rackMsgTxt">Colgando las prendas…</span><div class="bar"><i id="rackBar"></i></div></div>
-      <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-      <button class="rarrow r" id="next" aria-label="Prenda siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-      <div class="rack-ui" id="rackUi">
-        <div class="wrap rack-bar">
-          <h2 class="rack-title">Buzos y camperas</h2>
-          <div class="tabs" role="tablist" aria-label="Filtrar prendas" id="tabs"></div>
-          <p class="rack-hint" id="rackHint">Arrastrá para pasar las prendas</p>
+    <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="rarrow r" id="next" aria-label="Prenda siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <div class="rack-ui" id="rackUi">
+      <div class="wrap rack-bar">
+        <h2 class="rack-title">Buzos y camperas</h2>
+        <div class="tabs" role="tablist" aria-label="Filtrar prendas" id="tabs"></div>
+        <p class="rack-hint" id="rackHint">Arrastrá para pasar las prendas</p>
+      </div>
+      <div class="wrap pick" id="pick" aria-live="polite">
+        <div>
+          <h3 class="pk-name" id="pkName">Buzo Project</h3>
+          <div class="pk-meta"><span id="pkColor"></span><span class="now price" id="pkPrice"></span><span class="tr price" id="pkTr"></span></div>
         </div>
-        <div class="wrap pick" id="pick" aria-live="polite">
-          <div>
-            <h3 class="pk-name" id="pkName">Buzo Project</h3>
-            <div class="pk-meta"><span id="pkColor"></span><span class="now price" id="pkPrice"></span><span class="tr price" id="pkTr"></span></div>
-          </div>
-          <div class="sizes" id="pkSizes" role="radiogroup" aria-label="Talle"></div>
-          <div class="pk-actions">
-            <button class="btn light" id="pkAdd">Agregar a la bolsa</button>
-            <button class="btn ghost" id="pkFlip">Ver espalda</button>
-            <button class="btn ghost" id="pkMore">Ver detalle</button>
-          </div>
+        <div class="sizes" id="pkSizes" role="radiogroup" aria-label="Talle"></div>
+        <div class="pk-actions">
+          <button class="btn light" id="pkAdd">Agregar a la bolsa</button>
+          <button class="btn ghost" id="pkFlip">Ver espalda</button>
+          <button class="btn ghost" id="pkMore">Ver detalle</button>
         </div>
       </div>
     </div>
   </div>
+</section>
+
+<section class="shop" id="tienda">
+  <div class="wrap shop-head">
+    <div><h2>Toda la colección</h2><p>Cada prenda en su lugar, con su luz. Tocá una para verla de cerca.</p></div>
+    <div class="shop-tools">
+      <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre o color" aria-label="Buscar prendas"></label>
+      <select class="sort" id="sort" aria-label="Ordenar"><option value="featured">Destacados</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select>
+      <p class="result" id="result" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="wrap grid" id="grid"></div>
+  <p class="empty" id="empty" hidden></p>
 </section>
 
 <section class="campaign" aria-label="Colección invierno">
@@ -103,19 +125,6 @@
     <button class="btn light" data-open="astro">Ver el Buzo Astro Hood</button>
   </div>
   <p class="camp-note">Imagen generada para la maqueta</p>
-</section>
-
-<section class="shop" id="tienda">
-  <div class="wrap shop-head">
-    <div><h2>Toda la colección</h2><p>Buzos, hoodies y camperas de diseño propio.</p></div>
-    <div class="shop-tools">
-      <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre o color" aria-label="Buscar prendas"></label>
-      <select class="sort" id="sort" aria-label="Ordenar"><option value="featured">Destacados</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select>
-      <p class="result" id="result" aria-live="polite"></p>
-    </div>
-  </div>
-  <div class="wrap grid" id="grid"></div>
-  <p class="empty" id="empty" hidden></p>
 </section>
 
 <section class="crew" id="crew">
@@ -195,6 +204,7 @@
 </aside>
 
 <div class="toast" id="toast" role="status"></div>
+<svg class="wood-defs" aria-hidden="true" focusable="false"><defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b06c"/><stop offset=".55" stop-color="#c48a4a"/><stop offset="1" stop-color="#9a6431"/></linearGradient></defs></svg>
 
 <noscript><p style="padding:16px;text-align:center">Activá JavaScript para usar el perchero y la bolsa.</p></noscript>
 </body>
