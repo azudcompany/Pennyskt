@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penny SKT · Buzos y camperas</title>
+<meta name="description" content="Buzos, hoodies y camperas de diseño propio. Marca de Mendoza desde 2021. Envío gratis a sucursal desde $120.000.">
+<meta property="og:title" content="Penny SKT · Buzos y camperas">
+<meta property="og:description" content="Elegí tu buzo del perchero como si estuvieras en el local.">
+<meta property="og:image" content="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/f94af7b0-a6b4-4040-be31-0f7e89555440.webp">
+<meta name="theme-color" content="#1d1b18">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://d2ol7oe51mr4n9.cloudfront.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<div class="announce"><p id="ann">Envío gratis a sucursal desde $120.000</p></div>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <div>
+      <button class="ico menu-btn" id="menuBtn" aria-label="Abrir menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <nav class="nav" aria-label="Principal">
+        <a href="#perchero">Buzos y camperas</a>
+        <a href="#tienda">Colección</a>
+        <a href="#crew">La crew</a>
+        <a href="#locales">Locales</a>
+      </nav>
+    </div>
+    <a class="logo" href="#top" aria-label="Penny SKT, inicio">
+      <img src="https://acdn-us.mitiendanube.com/stores/004/541/260/themes/common/logo-5942652828267192031-1778187146-bdf4baf51736e3f91b501c1ec7a63a6a1778187146-480-0.webp" alt="Penny SKT" onerror="this.remove();document.querySelector('.logo span').style.display='inline'">
+      <span>PENNY SKT</span>
+    </a>
+    <div class="hdr-r">
+      <button class="ico" id="searchBtn" aria-label="Buscar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="ico acc" id="accBtn" aria-label="Mi cuenta"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      <button class="ico" id="bagBtn" aria-label="Abrir bolsa"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount" data-n="0">0</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="walk" id="walk" aria-label="Entrada al local">
+  <div class="walk-stage">
+    <img class="walk-img" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp" alt="Interior del local de Penny SKT con percheros, tablas de skate y el cartel de neón">
+    <div class="walk-shade"></div>
+    <div class="walk-copy wrap">
+      <h1>Pasá, está abierto</h1>
+      <p>Diseños propios hechos en Mendoza. Elegí tu buzo del perchero como si estuvieras en el local.</p>
+      <a class="btn light" href="#perchero">Ir al perchero</a>
+    </div>
+    <p class="walk-note">Foto ilustrativa. En la web final va el video del local, que avanza al bajar.</p>
+  </div>
+</section>
+
+<section class="rack-sec" id="perchero" style="background-image:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/cac23962-9851-4965-95f3-694d19dbb1b5.webp')">
+  <div class="wrap rack-head">
+    <div>
+      <h2>Buzos y camperas</h2>
+      <p class="sub">Arrastrá el perchero para pasar las prendas. Tocá la del centro para verla de espaldas.</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Filtrar prendas" id="tabs"></div>
+  </div>
+  <div class="rack-stage">
+    <div class="rack" id="rack" tabindex="0" role="listbox" aria-label="Perchero. Usá las flechas para cambiar de prenda y Enter para ver el detalle"></div>
+    <div class="fallback" id="fallback"></div>
+    <div class="rack-msg" id="rackMsg" role="status"><span id="rackMsgTxt">Colgando las prendas…</span><div class="bar"><i id="rackBar"></i></div></div>
+    <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="rarrow r" id="next" aria-label="Prenda siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <p class="rack-hint" id="rackHint">Arrastrá para pasar las prendas</p>
+  </div>
+  <div class="wrap pick" id="pick" aria-live="polite">
+    <div>
+      <h3 class="pk-name" id="pkName">Buzo Project</h3>
+      <div class="pk-meta"><span id="pkColor"></span><span class="now price" id="pkPrice"></span><span class="tr price" id="pkTr"></span></div>
+    </div>
+    <div class="sizes" id="pkSizes" role="radiogroup" aria-label="Talle"></div>
+    <div class="pk-actions">
+      <button class="btn light" id="pkAdd">Agregar a la bolsa</button>
+      <button class="btn ghost" id="pkFlip">Ver espalda</button>
+      <button class="btn ghost" id="pkMore">Ver detalle</button>
+    </div>
+  </div>
+</section>
+
+<section class="campaign" aria-label="Colección invierno">
+  <picture>
+    <source media="(max-width:700px)" srcset="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/145f2000-94b5-4bb7-8d83-7143a80fe962.webp">
+    <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/f94af7b0-a6b4-4040-be31-0f7e89555440.webp" alt="Skater con el Buzo Astro Hood de espaldas en una calle arbolada de Mendoza, con la cordillera al fondo" loading="lazy">
+  </picture>
+  <div class="wrap camp-copy">
+    <h2>Hecho para la calle</h2>
+    <p>Calce oversize, capuchas amplias y estampas propias. Una marca de Mendoza desde 2021.</p>
+    <button class="btn light" data-open="astro">Ver el Buzo Astro Hood</button>
+  </div>
+  <p class="camp-note">Imagen generada para la maqueta</p>
+</section>
+
+<section class="shop" id="tienda">
+  <div class="wrap shop-head">
+    <div><h2>Toda la colección</h2><p>Buzos, hoodies y camperas de diseño propio.</p></div>
+    <div class="shop-tools">
+      <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar por nombre o color" aria-label="Buscar prendas"></label>
+      <select class="sort" id="sort" aria-label="Ordenar"><option value="featured">Destacados</option><option value="price-asc">Menor precio</option><option value="price-desc">Mayor precio</option></select>
+      <p class="result" id="result" aria-live="polite"></p>
+    </div>
+  </div>
+  <div class="wrap grid" id="grid"></div>
+  <p class="empty" id="empty" hidden></p>
+</section>
+
+<section class="crew" id="crew">
+  <div class="wrap crew-head">
+    <div><h2>Así la usa la crew</h2><p>Fotos de la colección. Tocá una para ver la prenda.</p></div>
+    <div class="crew-nav"><button id="crewPrev" aria-label="Fotos anteriores"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="crewNext" aria-label="Más fotos"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  </div>
+  <div class="crew-row" id="crewRow"></div>
+</section>
+
+<section class="info" id="locales">
+  <div class="wrap">
+    <h2>Te esperamos en Mendoza</h2>
+    <div class="info-grid">
+      <div class="info-card"><h3>Locales</h3><ul><li><strong>Guaymallén</strong><br>Padre Gagliardi 3790</li><li><strong>Ciudad</strong><br>Arístides 415</li></ul></div>
+      <div class="info-card"><h3>Envíos</h3><p>A todo el país con Correo Argentino y Andreani.</p><p><strong>Gratis a sucursal desde $120.000.</strong></p></div>
+      <div class="info-card"><h3>Pagos</h3><ul><li><strong>3 cuotas sin interés</strong> con tarjeta</li><li><strong>20% off</strong> pagando con transferencia</li><li><strong>30% off</strong> en efectivo en los locales</li></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div><p class="f-brand">PENNY SKT</p><p style="margin-top:10px;max-width:32ch">Diseños propios, hechos para usarse. Mendoza, desde 2021.</p></div>
+      <div><h4>Tienda</h4><ul><li><a href="#perchero">Buzos y camperas</a></li><li><a href="#tienda">Remeras</a></li><li><a href="#tienda">Pantalones</a></li><li><a href="#tienda">Accesorios</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="#" data-guide>Guía de talles</a></li><li><a href="#locales">Envíos y pagos</a></li><li><a href="#locales">Cambios y devoluciones</a></li></ul></div>
+      <div><h4>Seguinos</h4><ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li></ul></div>
+    </div>
+    <div class="f-bottom"><span>© 2026 Penny SKT. Maqueta de propuesta, los precios y talles son los de la tienda actual.</span><span>Sitio web creado por <strong>AZUD</strong></span></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer pd" id="pd" role="dialog" aria-modal="true" aria-labelledby="pdName" aria-hidden="true">
+  <div class="d-head"><h2>Detalle</h2><button class="ico" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="d-body">
+    <div class="pd-media">
+      <div class="pd-3d" id="pd3d"></div>
+      <img class="pd-look" id="pdLook" alt="" hidden>
+      <div class="pd-views" id="pdViews"><button aria-pressed="true" data-v="front">Frente</button><button aria-pressed="false" data-v="back">Espalda</button><button aria-pressed="false" data-v="look">Puesta</button></div>
+      <p class="pd-hint" id="pdHint">Arrastrá para girarla</p>
+    </div>
+    <div class="pd-info">
+      <h3 id="pdName"></h3>
+      <p class="col" id="pdColor"></p>
+      <div class="pd-price"><b class="price" id="pdPrice"></b><span class="price" id="pdTr"></span></div>
+      <p class="pd-cash">30% off en efectivo en los locales. 3 cuotas sin interés.</p>
+      <div class="pd-lbl"><span>Talle</span><button id="guideBtn">Guía de talles</button></div>
+      <table class="guide" id="guide" hidden><thead><tr><th>Talle</th><th>Ancho de pecho</th><th>Largo</th></tr></thead><tbody><tr><td>S</td><td>60 cm</td><td>66 cm</td></tr><tr><td>M</td><td>62 cm</td><td>68 cm</td></tr><tr><td>L</td><td>64 cm</td><td>70 cm</td></tr><tr><td>XL</td><td>66 cm</td><td>72 cm</td></tr><tr><td>XXL</td><td>68 cm</td><td>74 cm</td></tr></tbody></table>
+      <div class="sizes" id="pdSizes" role="radiogroup" aria-label="Talle"></div>
+      <button class="btn dark add" id="pdAdd">Agregar a la bolsa</button>
+      <p class="pd-desc" id="pdDesc"></p>
+      <button class="pd-share" id="pdShare">Copiar link de esta prenda</button>
+      <div class="combo"><h4>Combinalo con</h4><div class="combo-row" id="combo"></div></div>
+    </div>
+  </div>
+</aside>
+
+<aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-label="Tu bolsa" aria-hidden="true">
+  <div class="d-head"><h2>Tu bolsa</h2><button class="ico" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="ship"><div id="shipTxt"></div><div class="bar"><i id="shipBar"></i></div></div>
+  <div class="d-body" id="citems"></div>
+  <div class="c-foot">
+    <div id="suggest"></div>
+    <div class="ln"><span>Subtotal</span><span class="price" id="sub"></span></div>
+    <div class="ln big"><span>Con transferencia</span><span class="price" id="subTr"></span></div>
+    <button class="btn dark" id="checkout">Finalizar compra</button>
+  </div>
+</aside>
+
+<aside class="drawer left" id="mnav" role="dialog" aria-modal="true" aria-label="Menú" aria-hidden="true">
+  <div class="d-head"><h2>Menú</h2><button class="ico" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="mnav"><a href="#perchero">Buzos y camperas</a><a href="#tienda">Colección</a><a href="#crew">La crew</a><a href="#locales">Locales, envíos y pagos</a></nav>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<noscript><p style="padding:16px;text-align:center">Activá JavaScript para usar el perchero y la bolsa.</p></noscript>
+</body>
+</html>
