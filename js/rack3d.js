@@ -117,7 +117,8 @@ export function createRack(container,products,cb={}){
   let disposed=false;
   let order=items.slice(), s=cb.frame?0:2.5, target=0, railVel=0, dragging=false, running=false, visible=true, dragVel=0;
   // intro: corrimiento de las prendas a lo largo del caño mientras aparecen (lo maneja el scroll).
-  let intro=0, introT=0, eff=s;
+  // held: mientras el perchero todavía no se ve (opacidad 0) no se dibuja nada.
+  let intro=cb.frame?2.4:0, introT=intro, eff=s+intro, held=false;
   const wrap=()=>order.length>=5;
   const n=()=>order.length;
   const selIndex=()=>wrap()?mod(Math.round(target),n()):THREE.MathUtils.clamp(Math.round(target),0,n()-1);
@@ -171,7 +172,7 @@ export function createRack(container,products,cb={}){
     const settled=!dragging&&intro===introT&&Math.abs(target-s)<1e-4&&order.every(it=>Math.abs(it.ang)<2e-4&&Math.abs(it.vel)<2e-4&&Math.abs(it.flip-it.flipT)<1e-3&&Math.abs(it.angX)<2e-4&&Math.abs(it.velX)<2e-4);
     if(settled){ s=target; eff=s+intro; railVel=0; layout(0); renderer.render(scene,camera); renderer.setAnimationLoop(null); running=false; }
   }
-  function kick(){ if(disposed) return; if(!running&&visible){ running=true; last=performance.now(); renderer.setAnimationLoop(frame);} }
+  function kick(){ if(disposed||held) return; if(!running&&visible){ running=true; last=performance.now(); renderer.setAnimationLoop(frame);} }
   function sel(){ if(disposed) return; const i=selIndex(); cb.onSelect&&cb.onSelect(order[i].p,i,n()); }
   function go(i){
     if(wrap()){ const cur=Math.round(target), N=n(); let d=mod(i-cur,N); if(d>N/2) d-=N; target=cur+d; }
@@ -224,6 +225,7 @@ export function createRack(container,products,cb={}){
     // q de 0 a 1: las prendas entran corriéndose por el caño y se balancean al frenar.
     intro(q){ const v=(1-Math.min(1,Math.max(0,q)))*2.4; if(v!==introT){ introT=v; kick(); } },
     refit(){ fit(); },
+    hold(on){ on=!!on; if(on===held) return; held=on; if(on){ renderer.setAnimationLoop(null); running=false; } else kick(); },
     dispose(){ disposed=true; renderer.setAnimationLoop(null); running=false; canvas.remove(); renderer.dispose(); }
   };
 }

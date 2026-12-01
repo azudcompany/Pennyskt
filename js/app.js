@@ -49,7 +49,7 @@ const V_END = 0.66;            // el video termina en este punto del recorrido
 const Q0 = 0.62, Q1 = 0.86;    // tramo en el que aparece el perchero; después queda fijo un rato
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
-let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0, live = false, introQ = 0;
+let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0, live = false, introQ = 0, rackShown = 0;
 function walkProgress() {
   if (reduceMotion) return 1;
   const r = walk.getBoundingClientRect();
@@ -101,12 +101,14 @@ function applyScroll() {
   s.setProperty('--p', walkP.toFixed(4));
   s.setProperty('--v', v.toFixed(4));
   s.setProperty('--q', smooth(q).toFixed(4));
-  s.setProperty('--r', smooth((q - 0.12) / 0.55).toFixed(4));
+  rackShown = smooth((q - 0.12) / 0.55);
+  s.setProperty('--r', rackShown.toFixed(4));
   s.setProperty('--u', smooth((q - 0.5) / 0.5).toFixed(4));
   walk.classList.toggle('past-copy', walkP > 0.26);
   setLive(q > 0.55);
   introQ = smooth(q / 0.9);
   rack?.intro?.(introQ);
+  rack?.hold?.(rackShown <= 0);  // mientras no se ve, el 3D no dibuja: el video queda con todo el procesador
   if (videoReady) { vTarget = v * Math.max(0, walkVideo.duration - 0.04); easeVideo(); }
 }
 function onScroll() {
@@ -319,6 +321,7 @@ async function start3D() {
       onFlip: (back) => { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); },
     });
     rack = r;
+    rack.hold(rackShown <= 0);
     rack.intro(introQ);
     if (filter !== CATEGORIES[0] && rack) rack.setFilter(filter.test);
   } catch (err) {
