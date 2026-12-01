@@ -75,7 +75,7 @@ function sizeRail({ W, H, mode, railY, railHalf }) {
 const scene = createScene({
   walk, stage,
   facade: $('#facade'), facImg: $('#facImg'), door: $('#door'), glow: $('#facGlow'), night: $('.fac-night'),
-  interior: $('#interior'), intImg: $('#intImg'), heroCopy: $('#heroCopy'), clockTxt: $('#clockTxt'),
+  interior: $('#interior'), intImg: $('#intImg'), heroCopy: $('#heroCopy'), shade: $('.stage-shade'), clockTxt: $('#clockTxt'),
 }, {
   onLayout: sizeRail,
   onProgress: ({ live: l, arrived: a, fall }) => {

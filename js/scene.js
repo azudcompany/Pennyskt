@@ -27,7 +27,7 @@ function cover(W, H, aspect, fx, fy) {
 }
 
 export function createScene(el, { onLayout, onProgress } = {}) {
-  const { walk, stage, facade, facImg, door, glow, night, interior, intImg, heroCopy, clockTxt } = el;
+  const { walk, stage, facade, facImg, door, glow, night, interior, intImg, heroCopy, shade, clockTxt } = el;
   let mode = null, cfg = null, L = null, p = 0;
 
   function layout() {
@@ -98,7 +98,9 @@ export function createScene(el, { onLayout, onProgress } = {}) {
     walk.classList.toggle('open', open > 0.5);
     walk.classList.toggle('past-copy', p > PHASES.door[1]);
     walk.classList.toggle('inside', z >= 0.85);
-    heroCopy.style.opacity = (1 - smooth(span(p, [PHASES.door[0], PHASES.door[0] + 0.07]))).toFixed(3);
+    const ho = (1 - smooth(span(p, [PHASES.door[0], PHASES.door[0] + 0.07]))).toFixed(3);
+    heroCopy.style.opacity = ho;
+    shade.style.opacity = ho;   // el sombreado de abajo solo hace falta para leer el título
     clockTxt.textContent = open > 0.5 ? '10:00, abierto' : '9:58, cerrado';
 
     const ui = smooth(span(p, PHASES.ui)) * (1 - smooth(span(p, [PHASES.fall[0], PHASES.fall[0] + 0.04])));
