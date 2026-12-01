@@ -76,25 +76,28 @@ function setupRenderer(canvas){
   r.toneMapping=THREE.NeutralToneMapping; r.toneMappingExposure=1.0;
   r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFShadowMap; return r;
 }
-function setupLights(scene,renderer){
+// side: 1 = luz principal desde la derecha (visor), -1 = desde la izquierda, como entra el sol por las ventanas del local.
+function setupLights(scene,renderer,side=1){
   const pm=new THREE.PMREMGenerator(renderer);
   scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture; scene.environmentIntensity=0.35;
   scene.add(new THREE.HemisphereLight('#fff1dc','#3b2b1f',0.55));
-  const key=new THREE.DirectionalLight('#ffe8cc',1.7); key.position.set(2.2,3.4,3.2);
+  const key=new THREE.DirectionalLight('#ffe8cc',1.7); key.position.set(2.2*side,3.4,3.2);
   key.castShadow=true; key.shadow.mapSize.set(2048,2048);
   Object.assign(key.shadow.camera,{left:-3,right:3,top:2.2,bottom:-1.6,near:0.5,far:12});
   key.shadow.bias=-0.0006; key.shadow.normalBias=0.02; key.shadow.radius=4; scene.add(key);
-  const rim=new THREE.DirectionalLight('#d6e4ff',0.8); rim.position.set(-2.5,2.5,-3); scene.add(rim);
-  const fill=new THREE.DirectionalLight('#ffd9b0',0.35); fill.position.set(-3,1,2); scene.add(fill);
+  const rim=new THREE.DirectionalLight('#d6e4ff',0.8); rim.position.set(-2.5*side,2.5,-3); scene.add(rim);
+  const fill=new THREE.DirectionalLight('#ffd9b0',0.35); fill.position.set(-3*side,1,2); scene.add(fill);
 }
 const damp=(a,b,l,dt)=>THREE.MathUtils.damp(a,b,l,dt);
 const mod=(a,n)=>((a%n)+n)%n;
 
 export function createRack(container,products,cb={}){
   const canvas=document.createElement('canvas'); canvas.className='rack-canvas'; canvas.setAttribute('aria-hidden','true'); container.appendChild(canvas); canvas.style.touchAction='pan-y';
-  const renderer=setupRenderer(canvas), scene=new THREE.Scene(); setupLights(scene,renderer);
+  const renderer=setupRenderer(canvas), scene=new THREE.Scene(); setupLights(scene,renderer,cb.frame?-1:1);
   const camera=new THREE.PerspectiveCamera(30,1,0.1,50);
-  const rail=new THREE.Mesh(new THREE.CylinderGeometry(0.017,0.017,16,24),new THREE.MeshStandardMaterial({color:'#d9d3c7',metalness:1,roughness:0.28}));
+  // Con cb.frame el caño 3D se dibuja justo encima del caño del video, con el mismo grosor.
+  const railR=cb.frame?0.024:0.017;
+  const rail=new THREE.Mesh(new THREE.CylinderGeometry(railR,railR,16,24),new THREE.MeshStandardMaterial({color:'#d9d3c7',metalness:1,roughness:0.28}));
   rail.rotation.z=Math.PI/2; rail.position.y=RAIL_Y; scene.add(rail);
   const hangMat=new THREE.MeshStandardMaterial({color:'#c9c1b2',metalness:0.9,roughness:0.35});
   const [hg1,hg2]=hangerGeometries();
@@ -112,21 +115,32 @@ export function createRack(container,products,cb={}){
     return it;
   });
   let disposed=false;
-  let order=items.slice(), s=2.5, target=0, railVel=0, dragging=false, running=false, visible=true, dragVel=0;
+  let order=items.slice(), s=cb.frame?0:2.5, target=0, railVel=0, dragging=false, running=false, visible=true, dragVel=0;
+  // intro: corrimiento de las prendas a lo largo del caño mientras aparecen (lo maneja el scroll).
+  let intro=0, introT=0, eff=s;
   const wrap=()=>order.length>=5;
   const n=()=>order.length;
   const selIndex=()=>wrap()?mod(Math.round(target),n()):THREE.MathUtils.clamp(Math.round(target),0,n()-1);
   let W=1,H=1,asp=1,pxPer=200;
+  const SP1=0.98, SP2=0.33, ANG=1.12, SPAN=1.27;
   function fit(){
     W=container.clientWidth; H=container.clientHeight; if(!W||!H) return; asp=W/H;
     renderer.setSize(W,H,false); camera.aspect=asp;
     const t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-    const cy=RAIL_Y-0.6, dH=(1.78/2)/t, needW=asp<0.9?1.5:3.4, dW=(needW/2)/(t*asp);
-    camera.position.set(0,cy+0.1,Math.max(dH,dW)); camera.lookAt(0,cy,0); camera.updateProjectionMatrix();
-    pxPer=W*(asp<0.9?0.5:0.2); kick();
+    const fr=cb.frame&&cb.frame();
+    if(fr){
+      // Cámara a la altura del caño: el caño cae en fr.rail y el ruedo de las prendas en fr.bottom (fracciones del alto).
+      const k=Math.max(0.25,fr.bottom-fr.rail), d=SPAN/(2*t*k), cy=RAIL_Y-(0.5-fr.rail)*2*d*t;
+      camera.position.set(0,cy,d); camera.lookAt(0,cy,0);
+      pxPer=Math.min((H*k/SPAN)*SP1*0.9,W*0.45);
+    } else {
+      const cy=RAIL_Y-0.6, dH=(1.78/2)/t, needW=asp<0.9?1.5:3.4, dW=(needW/2)/(t*asp);
+      camera.position.set(0,cy+0.1,Math.max(dH,dW)); camera.lookAt(0,cy,0);
+      pxPer=W*(asp<0.9?0.5:0.2);
+    }
+    camera.updateProjectionMatrix(); kick();
   }
-  const SP1=0.98, SP2=0.33, ANG=1.12;
-  function offset(i){ let o=i-s; if(wrap()){ const N=n(); o=mod(o+N/2,N)-N/2; } return o; }
+  function offset(i){ let o=i-eff; if(wrap()){ const N=n(); o=mod(o+N/2,N)-N/2; } return o; }
   function layout(dt){
     const sel=selIndex(), N=n();
     order.forEach((it,i)=>{
@@ -149,12 +163,13 @@ export function createRack(container,products,cb={}){
   let last=performance.now();
   function frame(t){
     const dt=Math.min(0.05,Math.max(0,(t-last)/1000)); last=t;
-    const prev=s;
     if(!dragging) s=damp(s,target,8.5,dt);
-    railVel=dragging?dragVel:(s-prev)/Math.max(dt,1e-3);
+    intro=Math.abs(intro-introT)<1e-4?introT:damp(intro,introT,9,dt);
+    const prevEff=eff; eff=s+intro;
+    railVel=dragging?dragVel:(eff-prevEff)/Math.max(dt,1e-3);
     layout(dt); renderer.render(scene,camera);
-    const settled=!dragging&&Math.abs(target-s)<1e-4&&order.every(it=>Math.abs(it.ang)<2e-4&&Math.abs(it.vel)<2e-4&&Math.abs(it.flip-it.flipT)<1e-3&&Math.abs(it.angX)<2e-4&&Math.abs(it.velX)<2e-4);
-    if(settled){ s=target; railVel=0; layout(0); renderer.render(scene,camera); renderer.setAnimationLoop(null); running=false; }
+    const settled=!dragging&&intro===introT&&Math.abs(target-s)<1e-4&&order.every(it=>Math.abs(it.ang)<2e-4&&Math.abs(it.vel)<2e-4&&Math.abs(it.flip-it.flipT)<1e-3&&Math.abs(it.angX)<2e-4&&Math.abs(it.velX)<2e-4);
+    if(settled){ s=target; eff=s+intro; railVel=0; layout(0); renderer.render(scene,camera); renderer.setAnimationLoop(null); running=false; }
   }
   function kick(){ if(disposed) return; if(!running&&visible){ running=true; last=performance.now(); renderer.setAnimationLoop(frame);} }
   function sel(){ if(disposed) return; const i=selIndex(); cb.onSelect&&cb.onSelect(order[i].p,i,n()); }
@@ -206,6 +221,9 @@ export function createRack(container,products,cb={}){
     flip(){ const it=order[selIndex()]; if(!it) return false; it.flipT=it.flipT?0:Math.PI; kick(); return it.flipT!==0; },
     setFilter(fn){ order=items.filter(it=>fn(it.p)); items.forEach(it=>{ if(!order.includes(it)) it.pivot.visible=false; it.flipT=0; it.vel+=(Math.random()-0.5)*1.6; }); s=Math.min(2,order.length-1); target=0; sel(); kick(); },
     current(){ return order[selIndex()]?.p; },
+    // q de 0 a 1: las prendas entran corriéndose por el caño y se balancean al frenar.
+    intro(q){ const v=(1-Math.min(1,Math.max(0,q)))*2.4; if(v!==introT){ introT=v; kick(); } },
+    refit(){ fit(); },
     dispose(){ disposed=true; renderer.setAnimationLoop(null); running=false; canvas.remove(); renderer.dispose(); }
   };
 }

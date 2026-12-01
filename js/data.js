@@ -13,7 +13,11 @@ export const ASSETS = {
   // Recorrido de cámara hasta el perchero (generado con IA). Cada 4 cuadros hay un cuadro clave para que avance suave con el scroll.
   walkVideo: CDN + '73436f00-939e-4f57-ac33-04c614dc53c3.mp4',
   walkVideoSmall: CDN + '3a8677cb-7427-403f-9d58-dec2dbf9f7c3.mp4',
-  rackBg: CDN + 'd0b8f6bb-4b33-4031-b7dc-40dad1be2d2a.webp',
+  // Último cuadro del video, desenfocado: queda de fondo cuando el perchero se vuelve interactivo.
+  railBlur: CDN + '333dbcb9-4d22-49d0-8157-781807b615f1.webp',
+  // Dónde está el caño del perchero en el video (fracción del alto del cuadro, medido en el último cuadro).
+  railInVideo: 0.2,
+  videoAspect: 1276 / 720,
 };
 
 export const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];

@@ -34,15 +34,52 @@ if (!reduceMotion) {
   }, 4200);
 }
 
-/* ---------- entrada al local: la cámara gira hacia el perchero al bajar ----------
-   El video no se reproduce solo: cada posición del scroll es un cuadro. Si el video no carga,
-   la foto hace el mismo recorrido con CSS (paneo a la izquierda y acercamiento). */
+/* ---------- entrada al local y perchero: una sola escena ----------
+   Al bajar, el video avanza cuadro a cuadro y la cámara gira hasta quedar frente al caño.
+   Ahí el fondo se desenfoca y las prendas reales entran por ese mismo caño: el perchero 3D
+   se dibuja encima del caño del video y desde ese momento se pueden pasar las prendas.
+   Si el video no carga, la foto hace el recorrido con CSS (paneo a la izquierda y acercamiento). */
+let rack = null;    // perchero 3D (se crea en start3D)
+let viewer = null;  // visor 3D del detalle
 const walk = $('#walk');
+const stage = $('#stage');
 const walkVideo = $('#walkVideo');
-let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0;
+const rackLayer = $('#rackLayer');
+const V_END = 0.66;            // el video termina en este punto del recorrido
+const Q0 = 0.62, Q1 = 0.86;    // tramo en el que aparece el perchero; después queda fijo un rato
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0, live = false, introQ = 0;
 function walkProgress() {
+  if (reduceMotion) return 1;
   const r = walk.getBoundingClientRect();
-  return Math.min(1, Math.max(0, -r.top / (walk.offsetHeight - innerHeight)));
+  return clamp01(-r.top / (walk.offsetHeight - innerHeight));
+}
+// Dónde cae el caño del video en pantalla (el video se recorta con object-fit: cover y object-position 50% 25%).
+function railOnScreen() {
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const aspect = walkVideo.videoWidth ? walkVideo.videoWidth / walkVideo.videoHeight : ASSETS.videoAspect;
+  const rh = Math.max(H, W / aspect);
+  return (ASSETS.railInVideo * rh - (rh - H) * 0.25) / H;
+}
+// Caño y ruedo de las prendas, como fracción del alto de la escena. Las prendas terminan arriba de los controles.
+let frameFr = { rail: 0.2, bottom: 0.76 };
+function measureFrame() {
+  const H = stage.clientHeight || innerHeight;
+  const rail = railOnScreen();
+  const bottom = Math.max(rail + 0.25, ($('#rackUi').offsetTop - 14) / H);
+  frameFr = { rail, bottom };
+  walk.style.setProperty('--rail', rail.toFixed(4));
+  walk.style.setProperty('--gb', bottom.toFixed(4));
+  rack?.refit?.();
+}
+new ResizeObserver(measureFrame).observe(stage);
+new ResizeObserver(measureFrame).observe($('#rackUi'));
+function setLive(on) {
+  if (on === live) return;
+  live = on;
+  walk.classList.toggle('live', on);
+  rackLayer.inert = !on;
 }
 function seekTo(t) { pending = t; if (!walkVideo.seeking) walkVideo.currentTime = t; }
 walkVideo.addEventListener('seeked', () => { if (Math.abs(walkVideo.currentTime - pending) > 0.01) walkVideo.currentTime = pending; });
@@ -56,26 +93,40 @@ function easeVideo() {
   };
   vRaf = requestAnimationFrame(step);
 }
+function applyScroll() {
+  walkP = walkProgress();
+  const v = clamp01(walkP / V_END);
+  const q = clamp01((walkP - Q0) / (Q1 - Q0));
+  const s = walk.style;
+  s.setProperty('--p', walkP.toFixed(4));
+  s.setProperty('--v', v.toFixed(4));
+  s.setProperty('--q', smooth(q).toFixed(4));
+  s.setProperty('--r', smooth((q - 0.12) / 0.55).toFixed(4));
+  s.setProperty('--u', smooth((q - 0.5) / 0.5).toFixed(4));
+  walk.classList.toggle('past-copy', walkP > 0.26);
+  setLive(q > 0.55);
+  introQ = smooth(q / 0.9);
+  rack?.intro?.(introQ);
+  if (videoReady) { vTarget = v * Math.max(0, walkVideo.duration - 0.04); easeVideo(); }
+}
 function onScroll() {
   if (ticking) return;
   ticking = true;
-  requestAnimationFrame(() => {
-    walkP = walkProgress();
-    walk.style.setProperty('--p', walkP.toFixed(3));
-    if (videoReady) { vTarget = walkP * Math.max(0, walkVideo.duration - 0.04); easeVideo(); }
-    ticking = false;
-  });
+  requestAnimationFrame(() => { applyScroll(); ticking = false; });
 }
+$('#walkBlur').src = ASSETS.railBlur;
+addEventListener('scroll', onScroll, { passive: true });
 if (!reduceMotion) {
-  addEventListener('scroll', onScroll, { passive: true });
-  walkVideo.addEventListener('loadeddata', () => { videoReady = true; walk.classList.add('has-video'); onScroll(); }, { once: true });
+  walkVideo.addEventListener('loadeddata', () => { videoReady = true; walk.classList.add('has-video'); measureFrame(); applyScroll(); }, { once: true });
   walkVideo.addEventListener('error', () => { videoReady = false; walk.classList.remove('has-video'); });
   walkVideo.src = innerWidth < 760 ? ASSETS.walkVideoSmall : ASSETS.walkVideo;
   walkVideo.load();
   // iOS solo decodifica cuadros de un video que alguna vez arrancó.
   walkVideo.play().then(() => walkVideo.pause()).catch(() => {});
-  onScroll();
 }
+$('#rackHint').textContent = matchMedia('(pointer: coarse)').matches
+  ? 'Deslizá para pasar, tocá para dar vuelta'
+  : 'Arrastrá para pasar las prendas';
 
 /* ---------- paneles laterales ---------- */
 const scrim = $('#scrim');
@@ -214,12 +265,10 @@ $('#tabs').addEventListener('click', (e) => {
 });
 
 /* ---------- perchero: 3D, y si no se puede, fila 2D ---------- */
-let rack = null;
-let viewer = null;
 let rack3dModule = null;
 let fallbackOn = false;
 let hintGone = false;
-function hideHint() { if (hintGone) return; hintGone = true; $('#rackHint').style.opacity = 0; }
+function hideHint() { if (hintGone) return; hintGone = true; $('#rackHint').classList.add('gone'); }
 function setLoading(text, ratio) {
   $('#rackMsgTxt').textContent = text;
   $('#rackBar').style.width = `${Math.round(ratio * 100)}%`;
@@ -261,6 +310,7 @@ async function start3D() {
     if (!rack3dModule.webglAvailable()) throw new Error('webgl');
     if (fallbackOn) return;
     r = rack3dModule.createRack($('#rack'), PRODUCTS, {
+      frame: () => frameFr,
       onSelect: (p) => showPick(p),
       onProgress: (n, total) => setLoading(`Colgando las prendas… ${n} de ${total}`, n / total),
       onReady: () => { r.ready = true; clearTimeout(giveUp); hideLoading(); },
@@ -269,6 +319,7 @@ async function start3D() {
       onFlip: (back) => { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); },
     });
     rack = r;
+    rack.intro(introQ);
     if (filter !== CATEGORIES[0] && rack) rack.setFilter(filter.test);
   } catch (err) {
     clearTimeout(giveUp);
@@ -276,10 +327,11 @@ async function start3D() {
     renderFallback();
   }
 }
-// El 3D se carga cuando el perchero está por aparecer, así la portada carga rápido.
-new IntersectionObserver((entries, obs) => {
-  if (entries.some((e) => e.isIntersecting)) { obs.disconnect(); start3D(); }
-}, { rootMargin: '900px 0px' }).observe($('#perchero'));
+// El 3D se carga después del video: al primer scroll o a los 2,5 s, lo que pase antes.
+let started3D = false;
+function kickoff3D() { if (started3D) return; started3D = true; removeEventListener('scroll', kickoff3D); start3D(); }
+if (reduceMotion) kickoff3D();
+else { addEventListener('scroll', kickoff3D, { passive: true }); setTimeout(kickoff3D, 2500); }
 
 $('#prev').addEventListener('click', () => { rack ? rack.prev() : fallbackStep(-1); hideHint(); });
 $('#next').addEventListener('click', () => { rack ? rack.next() : fallbackStep(1); hideHint(); });
@@ -379,6 +431,8 @@ $('#crewNext').addEventListener('click', () => crew.scrollBy({ left: crew.client
 $('#crewPrev').addEventListener('click', () => crew.scrollBy({ left: -crew.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
 /* ---------- inicio ---------- */
+measureFrame();
+applyScroll();
 showPick(PRODUCTS[0]);
 renderGrid();
 drawCart();

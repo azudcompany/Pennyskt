@@ -47,47 +47,47 @@
 </header>
 
 <main id="top">
-<section class="walk" id="walk" aria-label="Entrada al local">
-  <div class="walk-stage">
+<!-- Entrada y perchero son la misma escena: la cámara gira hacia el riel y ese riel se vuelve el perchero 3D. -->
+<section class="walk" id="walk" aria-label="Entrada al local y perchero">
+  <span class="walk-anchor" id="perchero"></span>
+  <div class="walk-stage" id="stage">
     <img class="walk-img" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/4bacb91f-fdb2-4770-a220-58d54bc6e617.webp" alt="Interior del local de Penny SKT con percheros, tablas de skate y el cartel de neón">
     <video class="walk-video" id="walkVideo" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+    <img class="walk-blur" id="walkBlur" alt="" aria-hidden="true">
     <div class="walk-shade"></div>
+    <div class="walk-dim"></div>
     <div class="walk-copy wrap">
       <h1>Pasá, está abierto</h1>
-      <p>Diseños propios hechos en Mendoza. Elegí tu buzo del perchero como si estuvieras en el local.</p>
+      <p>Diseños propios hechos en Mendoza. Bajá y elegí tu buzo del perchero, como en el local.</p>
       <a class="btn light" href="#perchero">Ir al perchero</a>
     </div>
     <p class="walk-note">Animación hecha con IA a partir de una foto ilustrativa. En la web final va un video grabado en el local.</p>
-    <p class="walk-arrive" aria-hidden="true">Este es el perchero. Seguí bajando y elegí.</p>
-  </div>
-</section>
 
-<section class="rack-sec" id="perchero" style="background-image:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/d0b8f6bb-4b33-4031-b7dc-40dad1be2d2a.webp')">
-  <div class="wrap rack-head">
-    <div>
-      <h2>Buzos y camperas</h2>
-      <p class="sub">Arrastrá el perchero para pasar las prendas. Tocá la del centro para verla de espaldas.</p>
-    </div>
-    <div class="tabs" role="tablist" aria-label="Filtrar prendas" id="tabs"></div>
-  </div>
-  <div class="rack-stage">
-    <div class="rack" id="rack" tabindex="0" role="listbox" aria-label="Perchero. Usá las flechas para cambiar de prenda y Enter para ver el detalle"></div>
-    <div class="fallback" id="fallback"></div>
-    <div class="rack-msg" id="rackMsg" role="status"><span id="rackMsgTxt">Colgando las prendas…</span><div class="bar"><i id="rackBar"></i></div></div>
-    <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-    <button class="rarrow r" id="next" aria-label="Prenda siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-    <p class="rack-hint" id="rackHint">Arrastrá para pasar las prendas</p>
-  </div>
-  <div class="wrap pick" id="pick" aria-live="polite">
-    <div>
-      <h3 class="pk-name" id="pkName">Buzo Project</h3>
-      <div class="pk-meta"><span id="pkColor"></span><span class="now price" id="pkPrice"></span><span class="tr price" id="pkTr"></span></div>
-    </div>
-    <div class="sizes" id="pkSizes" role="radiogroup" aria-label="Talle"></div>
-    <div class="pk-actions">
-      <button class="btn light" id="pkAdd">Agregar a la bolsa</button>
-      <button class="btn ghost" id="pkFlip">Ver espalda</button>
-      <button class="btn ghost" id="pkMore">Ver detalle</button>
+    <div class="rack-layer" id="rackLayer" inert>
+      <div class="rack" id="rack" tabindex="0" role="listbox" aria-label="Perchero. Usá las flechas para cambiar de prenda y Enter para ver el detalle"></div>
+      <div class="fallback" id="fallback"></div>
+      <div class="rack-msg" id="rackMsg" role="status"><span id="rackMsgTxt">Colgando las prendas…</span><div class="bar"><i id="rackBar"></i></div></div>
+      <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button class="rarrow r" id="next" aria-label="Prenda siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <p class="rack-hint" id="rackHint">Arrastrá para pasar las prendas</p>
+      <div class="rack-ui" id="rackUi">
+        <div class="wrap rack-bar">
+          <h2 class="rack-title">Buzos y camperas</h2>
+          <div class="tabs" role="tablist" aria-label="Filtrar prendas" id="tabs"></div>
+        </div>
+        <div class="wrap pick" id="pick" aria-live="polite">
+          <div>
+            <h3 class="pk-name" id="pkName">Buzo Project</h3>
+            <div class="pk-meta"><span id="pkColor"></span><span class="now price" id="pkPrice"></span><span class="tr price" id="pkTr"></span></div>
+          </div>
+          <div class="sizes" id="pkSizes" role="radiogroup" aria-label="Talle"></div>
+          <div class="pk-actions">
+            <button class="btn light" id="pkAdd">Agregar a la bolsa</button>
+            <button class="btn ghost" id="pkFlip">Ver espalda</button>
+            <button class="btn ghost" id="pkMore">Ver detalle</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
