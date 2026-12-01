@@ -362,7 +362,6 @@ $('#crewPrev').addEventListener('click', () => crew.scrollBy({ left: -crew.clien
 scene.layout();
 sceneP = walkProgress();
 scene.update(sceneP);
-showPick(PRODUCTS[0]);
 renderGrid();
 drawCart();
 openFromHash();

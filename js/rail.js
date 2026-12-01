@@ -135,7 +135,7 @@ export function createRail(rail, track, products, { tag, onSelect, onFlip, onOpe
       items.forEach((el) => { el.hidden = !fn(byEl.get(el)); el.classList.remove('flipped'); });
       shown = items.filter((el) => !el.hidden);
       sel = -1;
-      go(0, false);
+      go(Math.floor((shown.length - 1) / 2), false);
     },
     // 0 a 1: las prendas se sueltan del caño una tras otra
     setFall(f) {
@@ -143,6 +143,7 @@ export function createRail(rail, track, products, { tag, onSelect, onFlip, onOpe
       lastFall = f;
       shown.forEach((el, i) => el.style.setProperty('--f', clamp(f * 1.7 - i * 0.09, 0, 1).toFixed(3)));
     },
-    relayout() { const i = Math.max(0, sel); sel = -1; go(i, false); },
+    // la primera vez arranca en el medio, así hay prendas colgadas a los dos lados
+    relayout() { const i = sel >= 0 ? sel : Math.floor((shown.length - 1) / 2); sel = -1; go(i, false); },
   };
 }

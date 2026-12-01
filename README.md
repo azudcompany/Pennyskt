@@ -1,18 +1,17 @@
 # Penny SKT — maqueta de tienda online
 
-Propuesta de web para Penny SKT (Mendoza): una tienda online donde las prendas se eligen de un perchero 3D, como en el local.
+Propuesta de web para Penny SKT (Mendoza): una tienda online donde entrás al local y elegís las prendas del perchero, como en persona.
 
 Hecho por **AZUD**.
 
 ## Qué tiene
 
-- **Entrada al local y perchero en una sola escena**: al bajar, la cámara gira hacia el caño de la izquierda (video generado con IA que avanza cuadro a cuadro con el scroll). Al llegar, el fondo se desenfoca y las prendas reales entran por ese mismo caño: el perchero 3D se dibuja encima del caño del video (`railInVideo` en `js/data.js`) y desde ahí ya se pueden pasar. No hay un segundo perchero más abajo. Si el video no carga, la foto hace el recorrido con CSS.
-- **Perchero 3D** (three.js r186): cada prenda es una malla curvada con su foto de frente y de espalda, colgada de una percha que se balancea. Se arrastra con el mouse o el dedo, con las flechas del teclado o con el gesto lateral del trackpad. Tocando la prenda del centro se da vuelta.
-- **Cambiar el video**: si se reemplaza por uno grabado en el local, hay que medir a qué altura queda el caño en el último cuadro (fracción del alto) y ponerla en `railInVideo`, y subir ese último cuadro desenfocado como `railBlur`.
-- **Plan B sin 3D**: si el navegador no tiene WebGL, si three.js no carga o si las fotos tardan más de 15 segundos, el perchero pasa a una fila de prendas en 2D. Nunca queda trabado.
-- **Detalle de prenda** con visor 3D que se gira, foto puesta, talles, guía de talles y "Combinalo con". Cada prenda tiene su propio link (`#prenda-astro`).
+- **Entrada al local en una sola escena**: arranca con el frente del local de Arístides 415 "cerrado". Al bajar se prenden las luces, se abre la puerta y la cámara entra hasta la pared con el caño. Las prendas ya cuelgan de ese caño desde que se ven a través de la puerta, y ahí mismo se eligen: no hay cambio de escenario. Son dos fotos en capas (frente y pared) movidas con transformaciones, sin video, así que en el celu va nítido y fluido. Hay versión vertical (celu) y horizontal (compu).
+- **Perchero**: las prendas reales cuelgan en perchas de madera. En el celu se deslizan con el dedo y en la compu se arrastran con el mouse o se usan las flechas. La del centro se ve más grande y se da vuelta tocándola. Al moverse, las perchas se inclinan y vuelven con un rebote. Abajo está el panel con talles y "Agregar a la bolsa".
+- **Colección**: al seguir bajando, las prendas se sueltan del caño y cada una cae a su nicho con luz. Tiene búsqueda (sin importar tildes), orden por precio y agregado rápido por talle.
+- **Detalle de prenda** con visor 3D que se gira (three.js se carga recién al abrir una prenda), foto puesta, talles, guía de talles y "Combinalo con". Cada prenda tiene su propio link (`#prenda-astro`).
 - **Bolsa** que se guarda en el navegador, con barra de envío gratis desde $120.000 y precio con transferencia.
-- **Colección** con búsqueda (sin importar tildes), orden por precio y agregado rápido por talle.
+- **Cambiar las fotos de la escena**: están en `SCENE` dentro de `js/data.js`, con las medidas de la puerta, las luces y el caño (fracciones del ancho y alto de cada foto). Si se reemplazan por fotos reales del local, hay que volver a medir esos valores.
 
 ## Estructura
 
@@ -20,8 +19,10 @@ Hecho por **AZUD**.
 index.html        estructura de la página
 css/styles.css    estilos
 js/data.js        catálogo: productos, precios, talles y fotos
-js/app.js         tienda: perchero, detalle, bolsa, grilla
-js/rack3d.js      escena 3D del perchero y del visor
+js/app.js         tienda: une la escena, el perchero, la colección, el detalle y la bolsa
+js/scene.js       escena de entrada: frente, puerta, luces y cámara según el scroll
+js/rail.js        prendas colgadas del caño (deslizar, dar vuelta, balanceo)
+js/rack3d.js      visor 3D del detalle
 favicon.svg
 ```
 
@@ -46,6 +47,6 @@ python3 -m http.server 8000
 ## Pendiente para la versión real
 
 - Conectar el catálogo y el pago a la API de Tiendanube (hoy los datos están en `js/data.js`).
-- Reemplazar la foto ilustrativa del local por el video real del recorrido.
+- Reemplazar el frente y la pared recreados con IA por fotos reales del local.
 - Cargar la guía de talles real (las medidas actuales son de ejemplo).
 - Pasar el perchero a remeras, pantalones, camisas y accesorios.

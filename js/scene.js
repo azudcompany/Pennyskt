@@ -42,7 +42,7 @@ export function createScene(el, { onLayout, onProgress } = {}) {
       glow.innerHTML = cfg.glow.map(() => '<i></i>').join('');
     }
     const fb = cover(W, H, cfg.facadeAspect, cfg.focusX, 0.62);
-    const ib = cover(W, H, cfg.interiorAspect, 0.5, 0.5);
+    const ib = cover(W, H, cfg.interiorAspect, cfg.interiorFocusX, 0.5);
     const px = (n) => `${n}px`;
     Object.assign(facImg.style, { left: px(fb.x), top: px(fb.y), width: px(fb.w), height: px(fb.h) });
     Object.assign(intImg.style, { left: px(ib.x), top: px(ib.y), width: px(ib.w), height: px(ib.h) });
@@ -97,6 +97,7 @@ export function createScene(el, { onLayout, onProgress } = {}) {
 
     walk.classList.toggle('open', open > 0.5);
     walk.classList.toggle('past-copy', p > PHASES.door[1]);
+    walk.classList.toggle('inside', z >= 0.85);
     heroCopy.style.opacity = (1 - smooth(span(p, [PHASES.door[0], PHASES.door[0] + 0.07]))).toFixed(3);
     clockTxt.textContent = open > 0.5 ? '10:00, abierto' : '9:58, cerrado';
 

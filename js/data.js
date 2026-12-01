@@ -18,13 +18,13 @@ export const SCENE = {
     facade: CDN + '68ab5562-37e7-413d-a3e9-c00efbbce67d.webp', facadeAspect: 1520 / 2688, focusX: 0.3,
     door: { x0: 0.1059, x1: 0.2447, y0: 0.5707, y1: 0.8367 },
     glow: [{ x: 0.612, y: 0.682, rx: 0.25, ry: 0.13 }, { x: 0.625, y: 0.4, rx: 0.24, ry: 0.05 }],
-    interior: CDN + 'bae88986-b659-476a-9321-0bcb9041fa29.webp', interiorAspect: 1520 / 2688, rail: 0.2472, railThick: 0.0065,
+    interior: CDN + 'bae88986-b659-476a-9321-0bcb9041fa29.webp', interiorAspect: 1520 / 2688, interiorFocusX: 0.85, rail: 0.2472, railThick: 0.0065,
   },
   landscape: {
     facade: CDN + '15874739-98ee-4356-9fc0-ef869a9d334c.webp', facadeAspect: 2688 / 1520, focusX: 0.5,
     door: { x0: 0.3538, x1: 0.405, y0: 0.5836, y1: 0.8478 },
     glow: [{ x: 0.537, y: 0.69, rx: 0.09, ry: 0.13 }, { x: 0.533, y: 0.425, rx: 0.08, ry: 0.035 }],
-    interior: CDN + '876f4239-d77a-4735-993b-dc1c398b2a03.webp', interiorAspect: 2688 / 1520, rail: 0.3214, railThick: 0.0138,
+    interior: CDN + '876f4239-d77a-4735-993b-dc1c398b2a03.webp', interiorAspect: 2688 / 1520, interiorFocusX: 0.5, rail: 0.3214, railThick: 0.0138,
   },
 };
 
