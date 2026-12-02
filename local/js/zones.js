@@ -25,8 +25,8 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
   photo.style.backgroundImage = `url("${ASSETS.local}")`;
 
   /* ---------- botones sobre la foto ---------- */
-  layer.innerHTML = ZONES.map((z, i) => `<button class="hs" style="--i:${i}" data-zone="${z.id}" aria-label="${esc(z.label)}${z.walk ? ': ir al perchero' : ': ver lo que hay'}"><span class="hs-in"><span class="hs-dot" aria-hidden="true"></span><span class="hs-label">${esc(z.label)}</span></span></button>`).join('');
-  $('#zoneChips').innerHTML = ZONES.filter((z) => !z.alias).map((z) => `<button class="chip" data-zone="${z.id}">${esc(z.title === 'Verano' ? 'Verano' : z.label)}</button>`).join('');
+  layer.innerHTML = ZONES.map((z, i) => `<button class="hs" style="--i:${i}" data-zone="${z.id}" aria-label="${esc(z.label)}${z.walk ? ': ir al perchero' : ': ver lo que hay'}"><span class="hs-in"><span class="hs-dot" aria-hidden="true"></span><span class="hs-label">${z.short ? `<span class="l-long">${esc(z.label)}</span><span class="l-short">${esc(z.short)}</span>` : esc(z.label)}</span></span></button>`).join('');
+  $('#zoneChips').innerHTML = ZONES.filter((z) => !z.alias).map((z) => `<button class="chip" data-zone="${z.id}">${esc(z.short || z.label)}</button>`).join('');
   const spots = $$('.hs', layer);
 
   let hx = 0.12;            // paneo de la foto en el celu (posición horizontal del recorte)

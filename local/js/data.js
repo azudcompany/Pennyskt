@@ -101,11 +101,11 @@ export const PANTS = [
    span: qué parte del ancho de la foto ocupa el mueble al acercarse.
    kind: cómo se muestra lo que hay adentro (vitrina, mesa con pilas, perchero con perchas, pared de outfits). */
 export const ZONES = [
-  { id: 'buzos', label: 'Buzos y camperas', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true,
+  { id: 'buzos', label: 'Buzos y camperas', short: 'Buzos', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true,
     title: 'Buzos y camperas', lead: 'Lo que está colgado en el perchero y todo lo demás de la temporada.' },
   { id: 'remeras', label: 'Remeras', x: 0.14, y: 0.705, span: 0.3, kind: 'mesa', cats: ['remeras'],
     title: 'Remeras', lead: 'Oversize, boxy, overcrop, skinny, musculosas y chombas.' },
-  { id: 'verano', label: 'Trajes de baño y bermudas', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'],
+  { id: 'verano', label: 'Trajes de baño y bermudas', short: 'Verano', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'],
     title: 'Verano', lead: 'Trajes de baño, bermudas y jorts.' },
   { id: 'accesorios', label: 'Accesorios', x: 0.64, y: 0.5, span: 0.22, kind: 'vitrina', cats: ['accesorios'],
     title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
@@ -117,7 +117,7 @@ export const ZONES = [
     title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
   { id: 'camisas', label: 'Camisas', x: 0.872, y: 0.47, span: 0.22, kind: 'perchero', cats: ['camisas'],
     title: 'Camisas', lead: 'Manga corta y manga larga, lino, cuadros y estampadas.' },
-  { id: 'sweaters', label: 'Sweaters y chalecos', x: 0.91, y: 0.755, span: 0.2, kind: 'mesa', cats: ['chalecos'],
+  { id: 'sweaters', label: 'Sweaters y chalecos', short: 'Sweaters', x: 0.91, y: 0.755, span: 0.2, kind: 'mesa', cats: ['chalecos'],
     title: 'Sweaters y chalecos', lead: 'Tejidos, crochet y cuero.' },
 ];
 

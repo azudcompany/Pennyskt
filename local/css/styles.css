@@ -305,6 +305,8 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 @keyframes hs-ring{0%{transform:scale(.85);opacity:.85}60%,100%{transform:scale(2.2);opacity:0}}
 .hs-label{position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:700;line-height:1;color:#fff;background:rgba(29,27,24,.84);padding:8px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.3);transition:background .2s,color .2s}
 .hs-l .hs-label{left:auto;right:34px}
+.l-short{display:none}
+@media (max-aspect-ratio:9/10){.l-long{display:none}.l-short{display:inline}}
 .hs:hover .hs-dot,.hs:focus-visible .hs-dot{transform:scale(1.15)}
 .hs:hover .hs-label,.hs:focus-visible .hs-label{background:var(--manteca);color:var(--asfalto)}
 .hs:focus-visible{outline:2px solid var(--manteca);outline-offset:6px}
