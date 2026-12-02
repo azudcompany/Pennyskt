@@ -150,7 +150,8 @@ export function createRack(container,products,cb={}){
   const n=()=>order.length;
   const selIndex=()=>wrap()?mod(Math.round(target),n()):THREE.MathUtils.clamp(Math.round(target),0,n()-1);
   let W=1,H=1,asp=1,pxPer=200;
-  const SP1=0.98, SP2=0.33, ANG=1.12;
+  const SP2=0.33, ANG=1.12;
+  let SP1=0.98;             // de la de adelante a la vecina: alcanza para que no se toquen ni al darla vuelta
   let span=cb.span||1.27;   // del caño al ruedo de la prenda más larga de la sección
   let narrowW=1.6;          // ancho que tiene que entrar en el celu (la de adelante y un poco de las vecinas)
   function fit(){
@@ -254,7 +255,7 @@ export function createRack(container,products,cb={}){
     go(i){ go(i); }, next(){ step(1); }, prev(){ step(-1); },
     flip(){ const it=order[selIndex()]; if(!it) return false; it.flipT=it.flipT?0:Math.PI; kick(); return it.flipT!==0; },
     // Otra sección: otras prendas, otro largo de caño a ruedo, y entran corriéndose por el caño.
-    show(fn,sp,nw){ if(sp) span=sp; if(nw) narrowW=nw; fit(); this.setFilter(fn); s=target=0; intro=2.6; introT=0; eff=s+intro; kick(); },
+    show(fn,sp,nw,gap){ if(sp) span=sp; if(nw) narrowW=nw; SP1=gap||0.98; fit(); this.setFilter(fn); s=target=0; intro=2.6; introT=0; eff=s+intro; kick(); },
     preload(fn){ items.forEach(it=>{ if(fn(it.p)) it.load(); }); },
     setFilter(fn){ order=items.filter(it=>fn(it.p)); order.forEach(it=>it.load()); items.forEach(it=>{ if(!order.includes(it)) it.pivot.visible=false; it.flipT=0; it.vel+=(Math.random()-0.5)*1.6; }); s=Math.min(2,order.length-1); target=0; sel(); kick(); },
     current(){ return order[selIndex()]?.p; },

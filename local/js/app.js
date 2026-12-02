@@ -207,16 +207,17 @@ $('#bagBtn').addEventListener('click', () => openDrawer($('#cart')));
 $('#checkout').addEventListener('click', () => toast(cart.length ? 'En la web final esto sigue al pago con Tiendanube' : 'Agregá una prenda primero'));
 
 /* ---------- percheros: qué hay colgado en cada uno ---------- */
-// span: del caño al ruedo de la prenda más larga; narrow: ancho que entra en el celu. Encuadran la cámara de cada escena.
+// span: del caño al ruedo de la prenda más larga; narrow: ancho que entra en el celu (encuadran la cámara de cada escena).
+// gap: de la de adelante a la vecina, según lo ancha que es la prenda, para que nunca se toquen.
 const RACKS = {
-  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3, narrow: 1.45 },
-  camisas: { title: 'Camisas', zone: 'camisas', span: 1.25, narrow: 1.4 },
-  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 0.9, narrow: 1.2, tabs: [
+  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3, narrow: 1.45, gap: 0.98 },
+  camisas: { title: 'Camisas', zone: 'camisas', span: 1.25, narrow: 1.5, gap: 0.9 },
+  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 0.9, narrow: 1.25, gap: 0.7, tabs: [
     { key: 'all', label: 'Todo', test: () => true },
     { key: 'mallas', label: 'Trajes de baño', test: (p) => p.cat === 'mallas' },
     { key: 'bermudas', label: 'Bermudas', test: (p) => p.cat === 'bermudas-y-shorts' },
   ] },
-  pantalones: { title: 'Pantalones', zone: 'pantalones', span: 1.52, narrow: 1.15 },
+  pantalones: { title: 'Pantalones', zone: 'pantalones', span: 1.52, narrow: 1.3, gap: 0.75 },
 };
 // Prendas de cada perchero. Buzos: los recortes de frente y espalda. El resto: recortes de las fotos de la tienda.
 const RACK_ITEMS = {
@@ -318,7 +319,7 @@ function setRack(id) {
   ensureRack().then((rk) => {
     if (rackId !== id) return;
     rk.hold(false);
-    rk.show(rackTest(id), r.span, r.narrow);
+    rk.show(rackTest(id), r.span, r.narrow, r.gap);
   }).catch(() => {
     if (rackId !== id) return;
     const wasFocus = focusId;
