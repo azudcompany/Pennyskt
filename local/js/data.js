@@ -16,6 +16,13 @@ export const ASSETS = {
   atlas: CDN + '6a5079ba-4133-4260-a083-bc2b28092279.webp',
   campaign: CDN + 'f94af7b0-a6b4-4040-be31-0f7e89555440.webp',
   campaignMobile: CDN + '145f2000-94b5-4bb7-8d83-7143a80fe962.webp',
+  // Fondo de la escena de cada perchero: el mismo rincón del local, desenfocado (recortes de la foto, sin créditos).
+  rackBg: {
+    buzos: CDN + 'a6c30e4a-a62d-43cc-8410-25bebc0cd7e2.webp',
+    camisas: CDN + '69802e58-39d6-4957-8581-6cc2796f35cc.webp',
+    verano: CDN + '2b597861-49f6-47f8-822e-90d9d615ded7.webp',
+    pantalones: CDN + '8aa4fcb6-d01a-407f-bb07-cbb5cbbe9ca8.webp',
+  },
   // Toma continua (IA): la cámara se arrima al perchero de la izquierda y termina con las prendas listas para pasar.
   // Un cuadro clave cada 2 para que avance suave con el scroll. Es la misma para compu y celu.
   walkVideo: CDN + '6e29a278-8017-49d1-810b-5d056700cb95.mp4',

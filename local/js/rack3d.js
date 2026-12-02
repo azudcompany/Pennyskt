@@ -12,13 +12,25 @@ function loadTex(url){
   if(!texCache.has(url)) texCache.set(url, new Promise(res=>loader.load(url,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;res(t)},undefined,()=>res(null))));
   return texCache.get(url);
 }
-function garmentGeometry(w,h){
+// Recorte de una prenda dentro de la hoja de prendas (atlas): cada una queda con su propia textura.
+const atlasCache = new Map();
+function loadAtlas(url){
+  if(!atlasCache.has(url)) atlasCache.set(url,new Promise(res=>{ const im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>res(im); im.onerror=()=>res(null); im.src=url; }));
+  return atlasCache.get(url);
+}
+async function loadCrop(url,r){
+  const im=await loadAtlas(url); if(!im) return null;
+  const c=document.createElement('canvas'); c.width=r[2]; c.height=r[3];
+  c.getContext('2d').drawImage(im,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+function garmentGeometry(w,h,bulge=0.09){
   const g=new THREE.PlaneGeometry(w,h,30,40), p=g.attributes.position;
   for(let i=0;i<p.count;i++){
     const u=p.getX(i)/(w/2), v=(p.getY(i)+h/2)/h;
     const across=Math.pow(Math.max(0,1-u*u),0.65);
     const down=0.5+0.5*Math.sin(Math.PI*Math.min(1,v*1.05));
-    let z=0.09*w*across*down;
+    let z=bulge*w*across*down;
     z+=0.008*Math.sin(v*19+u*2.5)*across*(1-v);
     p.setZ(i,z);
   }
@@ -52,16 +64,29 @@ function hangerGeometries(){
   barGeo=new THREE.TubeGeometry(path,150,0.0075,10,false);
   return [hookGeo,barGeo];
 }
+// Percha de broches: la prenda cuelga de la cintura.
+const CLIP_Y=-0.15;
+const clipCache=new Map();
+function clipGeometry(w){
+  const k=Math.round(w*50)/50;
+  if(clipCache.has(k)) return clipCache.get(k);
+  const V=(x,y)=>new THREE.Vector3(x,y,0), path=new THREE.CurvePath();
+  path.add(new THREE.LineCurve3(V(0,-0.1),V(0,-0.13)));
+  path.add(new THREE.LineCurve3(V(0,-0.13),V(-k/2,-0.13)));
+  path.add(new THREE.LineCurve3(V(-k/2,-0.13),V(k/2,-0.13)));
+  const g=new THREE.TubeGeometry(path,60,0.0075,10,false);
+  clipCache.set(k,g); return g;
+}
 const built=new Map();
 function buildGarment(p){
   if(built.has(p.id)) return built.get(p.id);
   const pr=(async()=>{
-    const [front,back]=await Promise.all([loadTex(p.front),loadTex(p.back)]);
+    const [front,back]=await Promise.all([p.atlas?loadCrop(p.atlas.url,p.atlas.r):loadTex(p.front),loadTex(p.back)]);
     if(!front) return null;
-    const asp=front.image.width/front.image.height, h=GH*(p.scale||1), w=h*asp;
-    const geo=garmentGeometry(w,h);
+    const asp=front.image.width/front.image.height, h=p.h??GH*(p.scale||1), w=h*asp;
+    const geo=garmentGeometry(w,h,p.clip?0.05:0.09);
     const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:front,alphaTest:0.5,side:THREE.DoubleSide});
-    const top=SHOULDER+(p.neck??0.16)*h;
+    const top=p.clip?CLIP_Y+0.012:SHOULDER+(p.neck??0.16)*h;
     return {geo,depth,w,h,y:top-h/2,mat:()=>garmentMaterial(front,back)};
   })();
   built.set(p.id,pr); return pr;
@@ -110,8 +135,10 @@ export function createRack(container,products,cb={}){
     const hook=new THREE.Mesh(hg1,hangMat), bar=new THREE.Mesh(hg2,hangMat);
     hook.position.z=bar.position.z=-0.012; hook.castShadow=bar.castShadow=true; swing.add(hook,bar);
     scene.add(pivot);
-    const it={p,pivot,swing,bar,mesh:null,ang:0,vel:0,angX:0,velX:0,flip:0,flipT:0,ready:false,dim:1};
-    buildGarment(p).then(b=>{ if(disposed) return; if(!b){ progress(); return; } it.mesh=makeMesh(b); it.mesh.userData.it=it; swing.add(it.mesh); it.ready=true; if(++readyCount===1) cb.onReady&&cb.onReady(); progress(); kick(); }).catch(()=>progress());
+    const it={p,pivot,swing,bar,mesh:null,ang:0,vel:0,angX:0,velX:0,flip:0,flipT:0,ready:false,dim:1,asked:false};
+    // Cada prenda se carga recién cuando su sección se muestra (o se precarga).
+    it.load=()=>{ if(it.asked) return; it.asked=true;
+    buildGarment(p).then(b=>{ if(disposed) return; if(!b){ progress(); return; } it.mesh=makeMesh(b); if(p.clip){ bar.geometry=clipGeometry(b.w*0.84); bar.position.z=0.03; } it.mesh.userData.it=it; swing.add(it.mesh); it.ready=true; if(++readyCount===1) cb.onReady&&cb.onReady(); progress(); kick(); }).catch(()=>progress()); };
     return it;
   });
   let disposed=false;
@@ -123,7 +150,8 @@ export function createRack(container,products,cb={}){
   const n=()=>order.length;
   const selIndex=()=>wrap()?mod(Math.round(target),n()):THREE.MathUtils.clamp(Math.round(target),0,n()-1);
   let W=1,H=1,asp=1,pxPer=200;
-  const SP1=0.98, SP2=0.33, ANG=1.12, SPAN=1.27;
+  const SP1=0.98, SP2=0.33, ANG=1.12;
+  let span=cb.span||1.27;   // del caño al ruedo de la prenda más larga de la sección
   function fit(){
     W=container.clientWidth; H=container.clientHeight; if(!W||!H) return; asp=W/H;
     renderer.setSize(W,H,false); camera.aspect=asp;
@@ -131,9 +159,11 @@ export function createRack(container,products,cb={}){
     const fr=cb.frame&&cb.frame();
     if(fr){
       // Cámara a la altura del caño: el caño cae en fr.rail y el ruedo de las prendas en fr.bottom (fracciones del alto).
-      const k=Math.max(0.25,fr.bottom-fr.rail), d=SPAN/(2*t*k), cy=RAIL_Y-(0.5-fr.rail)*2*d*t;
+      // También tiene que entrar de ancho: en el celu la de adelante y un poco de las vecinas.
+      const k=Math.max(0.25,fr.bottom-fr.rail), needW=asp<0.9?1.75:3.6;
+      const d=Math.max(span/(2*t*k),needW/(2*t*asp)), cy=RAIL_Y-(0.5-fr.rail)*2*d*t;
       camera.position.set(0,cy,d); camera.lookAt(0,cy,0);
-      pxPer=Math.min((H*k/SPAN)*SP1*0.9,W*0.45);
+      pxPer=Math.min(SP1*H/(2*d*t)*0.9,W*0.45);
     } else {
       const cy=RAIL_Y-0.6, dH=(1.78/2)/t, needW=asp<0.9?1.5:3.4, dW=(needW/2)/(t*asp);
       camera.position.set(0,cy+0.1,Math.max(dH,dW)); camera.lookAt(0,cy,0);
@@ -165,7 +195,7 @@ export function createRack(container,products,cb={}){
   function frame(t){
     const dt=Math.min(0.05,Math.max(0,(t-last)/1000)); last=t;
     if(!dragging) s=damp(s,target,8.5,dt);
-    intro=Math.abs(intro-introT)<1e-4?introT:damp(intro,introT,9,dt);
+    intro=Math.abs(intro-introT)<1e-4?introT:damp(intro,introT,4.2,dt);
     const prevEff=eff; eff=s+intro;
     railVel=dragging?dragVel:(eff-prevEff)/Math.max(dt,1e-3);
     layout(dt); renderer.render(scene,camera);
@@ -201,7 +231,7 @@ export function createRack(container,products,cb={}){
   });
   function up(e){
     if(!down) return;
-    if(!down.axis){ const it=pick(e); if(it){ const i=order.indexOf(it); if(i===selIndex()){ it.flipT=it.flipT?0:Math.PI; cb.onFlip&&cb.onFlip(it.flipT!==0); } else go(i); kick(); } }
+    if(!down.axis){ const it=pick(e); if(it){ const i=order.indexOf(it); if(i===selIndex()){ if(it.p.back){ it.flipT=it.flipT?0:Math.PI; cb.onFlip&&cb.onFlip(it.flipT!==0); } else cb.onOpen&&cb.onOpen(it.p); } else go(i); kick(); } }
     else { dragging=false; canvas.style.cursor='grab'; let t2=Math.round(s+dragVel*0.18); if(!wrap()) t2=THREE.MathUtils.clamp(t2,0,n()-1); target=t2; sel(); kick(); }
     down=null;
   }
@@ -220,13 +250,16 @@ export function createRack(container,products,cb={}){
   return {
     go(i){ go(i); }, next(){ step(1); }, prev(){ step(-1); },
     flip(){ const it=order[selIndex()]; if(!it) return false; it.flipT=it.flipT?0:Math.PI; kick(); return it.flipT!==0; },
-    setFilter(fn){ order=items.filter(it=>fn(it.p)); items.forEach(it=>{ if(!order.includes(it)) it.pivot.visible=false; it.flipT=0; it.vel+=(Math.random()-0.5)*1.6; }); s=Math.min(2,order.length-1); target=0; sel(); kick(); },
+    // Otra sección: otras prendas, otro largo de caño a ruedo, y entran corriéndose por el caño.
+    show(fn,sp){ if(sp) span=sp; fit(); this.setFilter(fn); s=target=0; intro=2.6; introT=0; eff=s+intro; kick(); },
+    preload(fn){ items.forEach(it=>{ if(fn(it.p)) it.load(); }); },
+    setFilter(fn){ order=items.filter(it=>fn(it.p)); order.forEach(it=>it.load()); items.forEach(it=>{ if(!order.includes(it)) it.pivot.visible=false; it.flipT=0; it.vel+=(Math.random()-0.5)*1.6; }); s=Math.min(2,order.length-1); target=0; sel(); kick(); },
     current(){ return order[selIndex()]?.p; },
     // q de 0 a 1: las prendas entran corriéndose por el caño y se balancean al frenar.
     intro(q){ const v=(1-Math.min(1,Math.max(0,q)))*2.4; if(v!==introT){ introT=v; kick(); } },
     refit(){ fit(); },
     hold(on){ on=!!on; if(on===held) return; held=on; if(on){ renderer.setAnimationLoop(null); running=false; } else kick(); },
-    dispose(){ disposed=true; renderer.setAnimationLoop(null); running=false; canvas.remove(); renderer.dispose(); }
+    dispose(){ disposed=true; renderer.setAnimationLoop(null); running=false; canvas.remove(); renderer.dispose(); renderer.forceContextLoss(); }
   };
 }
 

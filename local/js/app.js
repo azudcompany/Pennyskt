@@ -53,6 +53,7 @@ const LIVE = 0.55;      // desde acá del recorrido el perchero de buzos ya se u
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 let walkP = 0, ticking = false, rackId = null, focusId = null;
+let rack = null, rackLoading = null, rackFailed = false, holdT = 0;   // escena aparte de los percheros
 function walkProgress() {
   const r = walk.getBoundingClientRect();
   return clamp01(-r.top / (walk.offsetHeight - innerHeight));
@@ -90,7 +91,7 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 // Al trabar el scroll desaparece la barra y la escena cambia de ancho: se reacomoda sin cortar el acercamiento.
-new ResizeObserver(() => { if (focusId && shop) shop.setArea(uiArea()); else applyScroll(); }).observe(stage);
+new ResizeObserver(() => { if (focusId && shop) shop.setArea(uiArea()); else applyScroll(); rack?.refit(); }).observe(stage);
 $('#rackHint').textContent = matchMedia('(pointer: coarse)').matches
   ? 'Deslizá para pasar, tocá la de adelante para verla'
   : 'Arrastrá para pasar las prendas';
@@ -208,19 +209,20 @@ $('#bagBtn').addEventListener('click', () => openDrawer($('#cart')));
 $('#checkout').addEventListener('click', () => toast(cart.length ? 'En la web final esto sigue al pago con Tiendanube' : 'Agregá una prenda primero'));
 
 /* ---------- percheros: qué hay colgado en cada uno ---------- */
+// span: del caño al ruedo de la prenda más larga (encuadra la cámara de cada escena).
 const RACKS = {
-  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES },
-  camisas: { title: 'Camisas', zone: 'camisas' },
-  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', tabs: [
+  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3 },
+  camisas: { title: 'Camisas', zone: 'camisas', span: 1.25 },
+  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 1.0, tabs: [
     { key: 'all', label: 'Todo', test: () => true },
     { key: 'mallas', label: 'Trajes de baño', test: (p) => p.cat === 'mallas' },
     { key: 'bermudas', label: 'Bermudas', test: (p) => p.cat === 'bermudas-y-shorts' },
   ] },
-  pantalones: { title: 'Pantalones', zone: 'pantalones' },
+  pantalones: { title: 'Pantalones', zone: 'pantalones', span: 1.52 },
 };
 // Prendas de cada perchero. Buzos: los recortes de frente y espalda. El resto: recortes de las fotos de la tienda.
 const RACK_ITEMS = {
-  buzos: PRODUCTS.map((p) => ({ ...p, kind: 'buzo' })),
+  buzos: PRODUCTS.map((p) => ({ ...p, kind: 'buzo', rack: 'buzos' })),
   camisas: [], verano: [], pantalones: [],
 };
 const GRP = { camisas: ['camisas', 'camisas', 'Manga corta'], pantalones: ['pantalones', 'pantalones', 'Rectos'], mallas: ['verano', 'mallas', 'Trajes de baño'], bermudas: ['verano', 'bermudas-y-shorts', 'Bermudas'] };
@@ -228,9 +230,12 @@ for (const [grp, name, color, price, sizes, photo, x, y, w, h] of ATLAS) {
   const [rack, cat, sub] = GRP[grp];
   const sz = sortSizes(sizes.split(' ').filter(Boolean));
   const { id, vi } = ensureItem({ cat, sub, name, price, color, photo, sizes: sz });
-  RACK_ITEMS[rack].push({ id: `${grp}-${x}-${y}`, itemId: id, vi, cat, name, color, price, sizes: sz,
-    atlas: { url: ASSETS.atlas, r: [x, y, w, h] }, h: grp === 'bermudas' ? 0.5 : undefined, neck: 0.1 });
+  // Alto real aproximado (el buzo mide 1.12): bermudas y mallas cuelgan de broches, igual que los pantalones.
+  RACK_ITEMS[rack].push({ id: `${grp}-${x}-${y}`, itemId: id, vi, cat, name, color, price, sizes: sz, rack,
+    atlas: { url: ASSETS.atlas, r: [x, y, w, h] }, neck: 0.1,
+    h: { camisas: 1.05, pantalones: 1.32, mallas: 0.62, bermudas: 0.7 }[grp], clip: grp !== 'camisas' });
 }
+const RACK_ALL = Object.values(RACK_ITEMS).flat();
 let current = null;
 let pickSize = null;
 function sizeHtml(p) {
@@ -258,19 +263,47 @@ function addCurrent(size) {
   else addItem(itemById(current.itemId), current.vi, size);
 }
 $('#pkAdd').addEventListener('click', () => (pickSize ? addCurrent(pickSize) : askForSize($('#pkSizes'))));
-$('#pkFlip').addEventListener('click', () => { if (shop) { const back = shop.flip(); $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); } });
+$('#pkFlip').addEventListener('click', () => { if (rack) { const back = rack.flip(); $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); } });
 function openCurrent() { if (!current) return; if (current.kind === 'buzo') openDetail(current.id); else openItem(current.itemId, current.vi); }
 $('#pkMore').addEventListener('click', openCurrent);
 
 let filter = null;
-// Muestra los controles del perchero activo (o los esconde con id null).
+/* ---------- escena aparte de cada perchero (js/rack3d.js) ----------
+   Un solo caño 3D para todas las secciones: al abrir una, cuelgan solo sus prendas, separadas,
+   la de adelante de frente y las otras de costado, y llegan corriéndose por el caño. */
+const rackTest = (id) => (p) => p.rack === id && (!filter || filter.test(p));
+// El caño arriba, debajo del header; el ruedo puede quedar un poco detrás del panel.
+function rackFrame() {
+  const a = uiArea(), H = stage.clientHeight || 1;
+  return { rail: Math.max(0.06, (a.y + Math.min(40, H * 0.05)) / H), bottom: (a.y + a.h) / H };
+}
+function ensureRack() {
+  if (rack) return Promise.resolve(rack);
+  if (!rackLoading) rackLoading = import('./rack3d.js').then((m) => {
+    if (!m.webglAvailable()) throw new Error('webgl');
+    rack = m.createRack($('#rsRack'), RACK_ALL, {
+      frame: rackFrame, span: RACKS.buzos.span,
+      onSelect: (p) => { if (p.rack === rackId) showPick(p); },
+      onFlip: (back) => { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); },
+      onOpen: () => openCurrent(),
+      onInteract: hideHint,
+    });
+    rack.hold(true);
+    return rack;
+  }).catch((err) => { console.warn('Perchero 3D no disponible:', err); rackFailed = true; throw err; });
+  return rackLoading;
+}
+// Abre la escena del perchero (o la cierra con id null) y muestra sus controles.
 function setRack(id) {
   if (id === rackId) return;
+  if (id && rackFailed) return;
   rackId = id;
-  shop?.activate(id);
   walk.classList.toggle('racking', !!id);
   $('#rackUi').inert = !id;
-  if (!id) return;
+  $('#rackScene').setAttribute('aria-hidden', String(!id));
+  clearTimeout(holdT);
+  if (!id) { holdT = setTimeout(() => rack?.hold(true), 700); return; }
+  $('#rsBg').style.backgroundImage = `url("${ASSETS.rackBg[id]}")`;
   const r = RACKS[id];
   $('#rackTitle').textContent = r.title;
   filter = r.tabs ? r.tabs[0] : null;
@@ -280,20 +313,31 @@ function setRack(id) {
   $('#rackAll').textContent = `Ver todo (${n})`;
   $('#rackAll').dataset.zoneOpen = r.zone;
   hintGone = false; $('#rackHint').classList.remove('gone');
+  ensureRack().then((rk) => {
+    if (rackId !== id) return;
+    rk.hold(false);
+    rk.show(rackTest(id), r.span);
+  }).catch(() => {
+    if (rackId !== id) return;
+    const wasFocus = focusId;
+    setRack(null);
+    if (wasFocus) unfocus().then(() => zones.open(id));
+  });
 }
 $('#tabs').addEventListener('click', (e) => {
   const b = e.target.closest('.tab');
   if (!b || !rackId) return;
   $$('.tab', $('#tabs')).forEach((x) => x.setAttribute('aria-selected', x === b));
   filter = RACKS[rackId].tabs.find((c) => c.key === b.dataset.k);
-  shop?.setFilter(filter.test);
+  rack?.setFilter(rackTest(rackId));
 });
 let hintGone = false;
 function hideHint() { if (hintGone) return; hintGone = true; $('#rackHint').classList.add('gone'); }
 
-// Tocar un perchero (o su botón): la cámara se acerca a ese perchero de la misma foto.
+// Tocar un perchero (o su botón): la cámara se acerca a ese mueble de la foto y, llegando, se abre su escena.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function focusRack(id) {
-  if (!shop) { zones.open(id); return; }
+  if (!shop || rackFailed) { zones.open(id); return; }
   if (id === 'buzos') { $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
   if (focusId === id) return;
   if (zones.isOpen()) zones.close(true);
@@ -301,8 +345,11 @@ async function focusRack(id) {
   focusId = id; zoneLocked = true; syncLock();
   walk.classList.add('focusing');
   setRack(null);
-  await shop.animateZoom(shop.rackRect(id), uiArea(), 1, reduceMotion ? 0 : 1150);
+  ensureRack().catch(() => {});   // el caño se prepara mientras la cámara avanza
+  const zoom = shop.animateZoom(shop.rackRect(id), uiArea(), 1, reduceMotion ? 0 : 1100);
+  await wait(reduceMotion ? 0 : 620);
   if (focusId === id) { setRack(id); history.replaceState(null, '', `#zona-${id}`); }
+  await zoom;
 }
 async function unfocus() {
   if (!focusId) return;
@@ -317,13 +364,13 @@ $('#rackBack').addEventListener('click', () => {
   if (focusId) unfocus();
   else scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 });
-$('#prev').addEventListener('click', () => { shop?.prev(); hideHint(); });
-$('#next').addEventListener('click', () => { shop?.next(); hideHint(); });
+$('#prev').addEventListener('click', () => { rack?.prev(); hideHint(); });
+$('#next').addEventListener('click', () => { rack?.next(); hideHint(); });
 addEventListener('keydown', (e) => {
   if (!rackId || openPanel || zones?.isOpen()) return;
   if (e.target.closest('input, textarea, select')) return;
-  if (e.key === 'ArrowRight') { shop?.next(); e.preventDefault(); }
-  if (e.key === 'ArrowLeft') { shop?.prev(); e.preventDefault(); }
+  if (e.key === 'ArrowRight') { rack?.next(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { rack?.prev(); e.preventDefault(); }
 });
 
 // Arranque de la escena 3D: three.js se carga apenas abre la página; mientras tanto se ve la foto.
@@ -336,7 +383,10 @@ async function startShop() {
     shop = store3d.createStore($('#store'), {
       background: ASSETS.localClean,
       racks,
-      onReady: () => { walk.classList.add('store-on'); applyScroll(); },
+      onReady: () => {
+        walk.classList.add('store-on'); applyScroll();
+        setTimeout(() => ensureRack().then((rk) => rk.preload((p) => p.rack === 'buzos')).catch(() => {}), 1200);
+      },
       onSelect: (id, p) => { if (id === rackId) showPick(p); },
       onFlip: (back, p) => { if (back === null) openItem(p.itemId, p.vi); else { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); } },
       onInteract: hideHint,
