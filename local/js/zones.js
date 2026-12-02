@@ -240,6 +240,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     renderBody(z);
     body.scrollTop = 0;
     if (!wasOpen) {
+      zoneEl.classList.remove('closing');
       lastFocus = from || document.activeElement;
       zt = target(z).top;
       zoneEl.style.setProperty('--zt', zt + 'px');
@@ -267,6 +268,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
   function close() {
     if (!cur) return;
     zoneEl.classList.remove('on');
+    zoneEl.classList.add('closing');   // se aleja y se funde con la foto del inicio, que está debajo
     if (fromHero) photo.style.transform = 'none';
     cur = null;
     if (location.hash.startsWith('#zona-')) history.replaceState(null, '', location.pathname + location.search);

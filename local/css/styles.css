@@ -329,6 +329,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 /* ---------- zona abierta: la foto se acerca al mueble y entra el panel ---------- */
 .zone{position:fixed;left:0;right:0;bottom:0;top:var(--zt);z-index:55;overflow:hidden;--zt:64px;background:var(--asfalto)}
 .zone.flat{background:none}
+.zone.closing{opacity:0;transition:opacity .55s ease}
 .zone-photo{position:absolute;left:0;top:0;transform-origin:0 0;background:#2a2622 center/100% 100% no-repeat;will-change:transform;transition:transform .9s cubic-bezier(.62,.02,.2,1)}
 .zone-photo.still{transition:none}
 .zone-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,14,12,.05) 0%,rgba(15,14,12,.1) 45%,rgba(15,14,12,.6) 100%);opacity:0;transition:opacity .6s}
