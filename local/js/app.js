@@ -64,13 +64,27 @@ function railOnScreen() {
 }
 // Caño y ruedo de las prendas, como fracción del alto de la escena. Las prendas terminan arriba de los controles.
 let frameFr = { rail: 0.2, bottom: 0.76 };
+// La toma termina con las prendas del tamaño que tienen en compu (del caño al ruedo: VIDEO_SPAN del alto).
+// En el celu el panel de abajo es más alto: al aparecer, las prendas se achican hasta quedar arriba del panel.
+const VIDEO_SPAN = 0.5266;
+let uiBottom = 0.73, frameU = -1;
 function measureFrame() {
   const H = stage.clientHeight || innerHeight;
   const rail = railOnScreen();
-  const bottom = Math.max(rail + 0.25, ($('#rackUi').offsetTop - 14) / H);
-  frameFr = { rail, bottom };
+  uiBottom = Math.max(rail + 0.25, ($('#rackUi').offsetTop - 14) / H);
   walk.style.setProperty('--rail', rail.toFixed(4));
-  walk.style.setProperty('--gb', bottom.toFixed(4));
+  walk.style.setProperty('--gb', uiBottom.toFixed(4));
+  frameU = -1;
+  fitFrame(frameUi);
+}
+let frameUi = 0;
+function fitFrame(u) {
+  frameUi = u;
+  if (Math.abs(u - frameU) < 0.002) return;
+  frameU = u;
+  const rail = railOnScreen();
+  const atVideo = rail + VIDEO_SPAN;
+  frameFr = { rail, bottom: atVideo + (uiBottom - atVideo) * u };
   rack?.refit?.();
 }
 new ResizeObserver(measureFrame).observe(stage);
@@ -103,7 +117,9 @@ function applyScroll() {
   s.setProperty('--q', smooth(q / 0.35).toFixed(4));
   rackShown = smooth(q / 0.35);
   s.setProperty('--r', rackShown.toFixed(4));
-  s.setProperty('--u', smooth((q - 0.35) / 0.4).toFixed(4));
+  const u = smooth((q - 0.35) / 0.4);
+  s.setProperty('--u', u.toFixed(4));
+  fitFrame(u);
   walk.classList.toggle('past-copy', walkP > 0.26);
   setLive(q > 0.35);
   introQ = 1;   // sin deslizar: las prendas ya están en su lugar al final de la toma
