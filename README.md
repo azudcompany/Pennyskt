@@ -4,6 +4,13 @@ Propuesta de web para Penny SKT (Mendoza): una tienda online donde entrás al lo
 
 Hecho por **AZUD**.
 
+## Dos propuestas
+
+- **Desde la calle** (raíz del sitio, `/`): arranca en el frente del local de Arístides 415, se abre la puerta y la cámara entra hasta el caño con las prendas.
+- **Adentro del local** (`/local/`): arranca adentro, con los buzos de Penny ya colgados en el perchero de la izquierda. Al bajar, la cámara se arrima a ese perchero (toma continua hecha con IA) y termina en el perchero 3D, donde se pasan las prendas. Es una copia independiente en `local/` (su propio HTML, CSS y JS).
+
+Cada una tiene en el pie un link a la otra.
+
 ## Qué tiene
 
 - **Entrada al local en una sola escena**: arranca con el frente del local de Arístides 415 "cerrado". Al bajar se prenden las luces, se abre la puerta y la cámara entra hasta la pared con el caño. Las prendas ya cuelgan de ese caño desde que se ven a través de la puerta, y ahí mismo se eligen: no hay cambio de escenario. Son dos fotos en capas (frente y pared) movidas con transformaciones, sin video, así que en el celu va nítido y fluido. Hay versión vertical (celu) y horizontal (compu).
