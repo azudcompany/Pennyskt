@@ -39,10 +39,10 @@ if (!reduceMotion) {
   }, 4200);
 }
 
-/* ---------- el local: una sola escena ----------
+/* ---------- el local ----------
    La foto del local con los caños vacíos y las prendas en 3D colgadas ahí desde que abre la página (js/store3d.js).
-   Bajar acerca la cámara al perchero de buzos; tocar otro perchero la acerca a ese. Siempre es la misma foto
-   y son siempre las mismas prendas: al llegar, ahí mismo se pasan, se dan vuelta y se elige talle.
+   Bajar acerca la cámara al perchero de buzos; tocar otro perchero la acerca a ese. Llegando, se abre la escena
+   aparte de ese perchero (js/rack3d.js), con su fondo: ahí se pasan las prendas, se dan vuelta y se elige talle.
    Si el navegador no tiene 3D, queda la foto y los percheros se abren como lista. */
 let shop = null;        // escena 3D del local
 let viewer = null;      // visor 3D del detalle
@@ -92,9 +92,7 @@ function onScroll() {
 addEventListener('scroll', onScroll, { passive: true });
 // Al trabar el scroll desaparece la barra y la escena cambia de ancho: se reacomoda sin cortar el acercamiento.
 new ResizeObserver(() => { if (focusId && shop) shop.setArea(uiArea()); else applyScroll(); rack?.refit(); }).observe(stage);
-$('#rackHint').textContent = matchMedia('(pointer: coarse)').matches
-  ? 'Deslizá para pasar, tocá la de adelante para verla'
-  : 'Arrastrá para pasar las prendas';
+const COARSE = matchMedia('(pointer: coarse)').matches;
 
 /* ---------- paneles laterales ---------- */
 const scrim = $('#scrim');
@@ -209,16 +207,16 @@ $('#bagBtn').addEventListener('click', () => openDrawer($('#cart')));
 $('#checkout').addEventListener('click', () => toast(cart.length ? 'En la web final esto sigue al pago con Tiendanube' : 'Agregá una prenda primero'));
 
 /* ---------- percheros: qué hay colgado en cada uno ---------- */
-// span: del caño al ruedo de la prenda más larga (encuadra la cámara de cada escena).
+// span: del caño al ruedo de la prenda más larga; narrow: ancho que entra en el celu. Encuadran la cámara de cada escena.
 const RACKS = {
-  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3 },
-  camisas: { title: 'Camisas', zone: 'camisas', span: 1.25 },
-  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 0.9, tabs: [
+  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3, narrow: 1.45 },
+  camisas: { title: 'Camisas', zone: 'camisas', span: 1.25, narrow: 1.4 },
+  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 0.9, narrow: 1.2, tabs: [
     { key: 'all', label: 'Todo', test: () => true },
     { key: 'mallas', label: 'Trajes de baño', test: (p) => p.cat === 'mallas' },
     { key: 'bermudas', label: 'Bermudas', test: (p) => p.cat === 'bermudas-y-shorts' },
   ] },
-  pantalones: { title: 'Pantalones', zone: 'pantalones', span: 1.52 },
+  pantalones: { title: 'Pantalones', zone: 'pantalones', span: 1.52, narrow: 1.15 },
 };
 // Prendas de cada perchero. Buzos: los recortes de frente y espalda. El resto: recortes de las fotos de la tienda.
 const RACK_ITEMS = {
@@ -312,11 +310,15 @@ function setRack(id) {
   const n = ZONES.find((z) => z.id === r.zone).cats.reduce((a, c) => a + itemsOf(c).length, 0);
   $('#rackAll').textContent = `Ver todo (${n})`;
   $('#rackAll').dataset.zoneOpen = r.zone;
+  // Tocar la de adelante la da vuelta si tiene espalda (buzos); si no, abre el detalle.
+  const back = RACK_ITEMS[id].some((p) => p.back);
+  $('#rackHint').textContent = COARSE ? `Deslizá para pasar, tocá la de adelante para ${back ? 'verla de espalda' : 'ver el detalle'}`
+    : 'Arrastrá para pasar las prendas';
   hintGone = false; $('#rackHint').classList.remove('gone');
   ensureRack().then((rk) => {
     if (rackId !== id) return;
     rk.hold(false);
-    rk.show(rackTest(id), r.span);
+    rk.show(rackTest(id), r.span, r.narrow);
   }).catch(() => {
     if (rackId !== id) return;
     const wasFocus = focusId;

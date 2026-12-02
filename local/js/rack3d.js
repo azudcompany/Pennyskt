@@ -152,6 +152,7 @@ export function createRack(container,products,cb={}){
   let W=1,H=1,asp=1,pxPer=200;
   const SP1=0.98, SP2=0.33, ANG=1.12;
   let span=cb.span||1.27;   // del caño al ruedo de la prenda más larga de la sección
+  let narrowW=1.6;          // ancho que tiene que entrar en el celu (la de adelante y un poco de las vecinas)
   function fit(){
     W=container.clientWidth; H=container.clientHeight; if(!W||!H) return; asp=W/H;
     renderer.setSize(W,H,false); camera.aspect=asp;
@@ -160,8 +161,10 @@ export function createRack(container,products,cb={}){
     if(fr){
       // Cámara a la altura del caño: el caño cae en fr.rail y el ruedo de las prendas en fr.bottom (fracciones del alto).
       // También tiene que entrar de ancho: en el celu la de adelante y un poco de las vecinas.
-      const k=Math.max(0.25,fr.bottom-fr.rail), needW=asp<0.9?1.75:3.6;
-      const d=Math.max(span/(2*t*k),needW/(2*t*asp)), cy=RAIL_Y-(0.5-fr.rail)*2*d*t;
+      // Si manda el ancho (celu), las prendas quedan más chicas que el lugar: se bajan un poco para no dejar un hueco.
+      const k=Math.max(0.25,fr.bottom-fr.rail), needW=asp<0.9?narrowW:3.6;
+      const d=Math.max(span/(2*t*k),needW/(2*t*asp));
+      const rail=fr.rail+Math.max(0,k-span/(2*d*t))*0.4, cy=RAIL_Y-(0.5-rail)*2*d*t;
       camera.position.set(0,cy,d); camera.lookAt(0,cy,0);
       pxPer=Math.min(SP1*H/(2*d*t)*0.9,W*0.45);
     } else {
@@ -251,7 +254,7 @@ export function createRack(container,products,cb={}){
     go(i){ go(i); }, next(){ step(1); }, prev(){ step(-1); },
     flip(){ const it=order[selIndex()]; if(!it) return false; it.flipT=it.flipT?0:Math.PI; kick(); return it.flipT!==0; },
     // Otra sección: otras prendas, otro largo de caño a ruedo, y entran corriéndose por el caño.
-    show(fn,sp){ if(sp) span=sp; fit(); this.setFilter(fn); s=target=0; intro=2.6; introT=0; eff=s+intro; kick(); },
+    show(fn,sp,nw){ if(sp) span=sp; if(nw) narrowW=nw; fit(); this.setFilter(fn); s=target=0; intro=2.6; introT=0; eff=s+intro; kick(); },
     preload(fn){ items.forEach(it=>{ if(fn(it.p)) it.load(); }); },
     setFilter(fn){ order=items.filter(it=>fn(it.p)); order.forEach(it=>it.load()); items.forEach(it=>{ if(!order.includes(it)) it.pivot.visible=false; it.flipT=0; it.vel+=(Math.random()-0.5)*1.6; }); s=Math.min(2,order.length-1); target=0; sel(); kick(); },
     current(){ return order[selIndex()]?.p; },
