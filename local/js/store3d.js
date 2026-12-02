@@ -286,9 +286,11 @@ export function createStore(container, { background, racks, onReady, onSelect, o
       layoutRack(rk, dt);
       if (Math.abs(rk.s - rk.target) > 1e-4 || rk.open !== rk.openT || rk.order.some((it) => Math.abs(it.ang) > 2e-4 || Math.abs(it.vel) > 2e-4 || Math.abs(it.flip - it.flipT) > 1e-3)) moving = true;
     }
-    renderer.clear();
-    renderer.render(bgScene, bgCam);
-    renderer.render(scene, camera);
+    if (!window.__skipRender) {   // el grabador de videos puede saltear el dibujo de cuadros que no guarda
+      renderer.clear();
+      renderer.render(bgScene, bgCam);
+      renderer.render(scene, camera);
+    }
     if (!moving) { for (const rk of Object.values(R)) rk.s = rk.target; renderer.setAnimationLoop(null); running = false; }
   }
   function kick() { if (disposed || held) return; if (!running) { running = true; last = performance.now(); renderer.setAnimationLoop(frame); } }
