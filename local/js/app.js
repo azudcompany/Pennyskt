@@ -213,7 +213,7 @@ $('#checkout').addEventListener('click', () => toast(cart.length ? 'En la web fi
 const RACKS = {
   buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES, span: 1.3 },
   camisas: { title: 'Camisas', zone: 'camisas', span: 1.25 },
-  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 1.0, tabs: [
+  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', span: 0.9, tabs: [
     { key: 'all', label: 'Todo', test: () => true },
     { key: 'mallas', label: 'Trajes de baño', test: (p) => p.cat === 'mallas' },
     { key: 'bermudas', label: 'Bermudas', test: (p) => p.cat === 'bermudas-y-shorts' },
