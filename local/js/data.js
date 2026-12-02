@@ -103,7 +103,7 @@ export const PANTS = [
 export const ZONES = [
   { id: 'buzos', label: 'Buzos y camperas', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true,
     title: 'Buzos y camperas', lead: 'Lo que está colgado en el perchero y todo lo demás de la temporada.' },
-  { id: 'remeras', label: 'Remeras', x: 0.135, y: 0.74, span: 0.3, kind: 'mesa', cats: ['remeras'],
+  { id: 'remeras', label: 'Remeras', x: 0.14, y: 0.705, span: 0.3, kind: 'mesa', cats: ['remeras'],
     title: 'Remeras', lead: 'Oversize, boxy, overcrop, skinny, musculosas y chombas.' },
   { id: 'verano', label: 'Trajes de baño y bermudas', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'],
     title: 'Verano', lead: 'Trajes de baño, bermudas y jorts.' },

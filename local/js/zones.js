@@ -25,11 +25,11 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
   photo.style.backgroundImage = `url("${ASSETS.local}")`;
 
   /* ---------- botones sobre la foto ---------- */
-  layer.innerHTML = ZONES.map((z, i) => `<button class="hs${z.x > 0.8 ? ' hs-l' : ''}" style="--i:${i}" data-zone="${z.id}" aria-label="${esc(z.label)}${z.walk ? ': ir al perchero' : ': ver lo que hay'}"><span class="hs-in"><span class="hs-dot" aria-hidden="true"></span><span class="hs-label">${esc(z.label)}</span></span></button>`).join('');
+  layer.innerHTML = ZONES.map((z, i) => `<button class="hs" style="--i:${i}" data-zone="${z.id}" aria-label="${esc(z.label)}${z.walk ? ': ir al perchero' : ': ver lo que hay'}"><span class="hs-in"><span class="hs-dot" aria-hidden="true"></span><span class="hs-label">${esc(z.label)}</span></span></button>`).join('');
   $('#zoneChips').innerHTML = ZONES.filter((z) => !z.alias).map((z) => `<button class="chip" data-zone="${z.id}">${esc(z.title === 'Verano' ? 'Verano' : z.label)}</button>`).join('');
   const spots = $$('.hs', layer);
 
-  let hx = 0.16;            // paneo de la foto en el celu (posición horizontal del recorte)
+  let hx = 0.12;            // paneo de la foto en el celu (posición horizontal del recorte)
   let ox = 0.5;             // recorte aplicado
   let heroP = 0;            // avance del recorrido (0 = foto del inicio)
   let walkV = 0;
@@ -45,6 +45,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
       const left = r.x + z.x * r.w, top = r.y + z.y * r.h;
       b.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px)`;
       b.classList.toggle('off', left < 10 || left > r.W - 10);
+      b.classList.toggle('hs-l', left > r.W - 190 && left > 200);   // el nombre va del lado donde entra
     }
   }
   function applyCrop() {
@@ -115,6 +116,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     const v = first(p);
     return `<button class="hg" data-id="${p.id}" data-vi="0">${hanger}<span class="hg-img"><img src="${img(v.img, 480)}" alt="" loading="lazy" decoding="async"></span><span class="hg-n">${esc(p.name)}</span><span class="hg-p">${priceHtml(p)}</span></button>`;
   }
+  const listOf = (z) => z.cats.flatMap((c) => itemsOf(c));   // en el orden de las categorías de la zona
   function groups(list) {
     const g = new Map();
     for (const p of list) { const k = p.sub || 'Otros'; if (!g.has(k)) g.set(k, []); g.get(k).push(p); }
@@ -142,7 +144,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
       }).join('')}</div>`;
       return;
     }
-    const list = itemsOf(...z.cats);
+    const list = listOf(z);
     if (z.kind === 'perchero') {
       body.innerHTML = groups(list).map(([k, v]) => `<section class="row"><h3>${esc(k)} <small>${v.length}</small></h3>
         <div class="rail"><div class="rail-track">${v.map(cardPercha).join('')}</div></div></section>`).join('');
@@ -194,8 +196,14 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     let tx = area.x + area.w / 2 - r.x - fx;
     let ty = area.y + area.h * 0.5 - r.y - fy;
     tx = Math.min(-r.x, Math.max(vw - r.x - r.w * s, tx));
-    ty = Math.min(-r.y, Math.max(vh - r.y - r.h * s, ty));
+    ty = Math.min(zt - r.y, Math.max(vh - r.y - r.h * s, ty));
     return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+  // La zona arranca debajo del header: todo se calcula en coordenadas de pantalla y al final se corre zt.
+  let zt = 0;
+  function setPhoto(r, t) {
+    Object.assign(photo.style, { left: r.x + 'px', top: (r.y - zt) + 'px', width: r.w + 'px', height: r.h + 'px' });
+    if (t) photo.style.transform = t;
   }
   function photoRect(z) {
     if (fromHero) {
@@ -221,7 +229,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     zoneEl.dataset.kind = z.kind;
     zoneEl.classList.toggle('flat', flat);
     $('#zoneTitle').textContent = z.title;
-    const list = z.cats ? itemsOf(...z.cats) : [];
+    const list = z.cats ? listOf(z) : [];
     $('#zoneLead').textContent = z.lead;
     $('#zoneCount').textContent = z.kind === 'outfits' ? `${OUTFITS.length} looks` : `${list.length} productos`;
     renderTabs(z, list);
@@ -229,12 +237,13 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     body.scrollTop = 0;
     if (!wasOpen) {
       lastFocus = from || document.activeElement;
-      zoneEl.style.setProperty('--zt', target(z).top + 'px');
+      zt = target(z).top;
+      zoneEl.style.setProperty('--zt', zt + 'px');
       zoneEl.hidden = false;
       onLock(true);
     }
     const r = photoRect(z);
-    Object.assign(photo.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+    setPhoto(r);
     const finalT = transformFor(z, r);
     if (wasOpen) photo.style.transform = finalT;
     else {
@@ -265,7 +274,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
   }
   $('#zoneBack').addEventListener('click', close);
   $('#zoneShade').addEventListener('click', close);
-  addEventListener('resize', () => { if (cur) { const r = photoRect(cur); Object.assign(photo.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); photo.style.transform = transformFor(cur, r); } });
+  addEventListener('resize', () => { if (cur) { const r = photoRect(cur); setPhoto(r, transformFor(cur, r)); } });
 
   applyCrop();
   place();
