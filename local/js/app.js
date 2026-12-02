@@ -62,7 +62,9 @@ function walkProgress() {
 function uiArea() {
   const W = stage.clientWidth, H = stage.clientHeight, r = stage.getBoundingClientRect();
   const covered = Math.max(0, $('.hdr').getBoundingClientRect().bottom - r.top);
-  const bottom = Math.max(H * 0.45, $('#rackUi').offsetTop - 10);
+  // Las prendas pueden quedar un poco detrás del panel: así el perchero se ve más cerca.
+  const ui = $('#rackUi').offsetTop, visBottom = H - Math.max(0, r.bottom - innerHeight);
+  const bottom = Math.max(H * 0.45, ui + (visBottom - ui) * 0.35);
   const top = covered + Math.min(24, H * 0.03);
   return { x: W * 0.03, y: top, w: W * 0.94, h: Math.max(120, bottom - top) };
 }

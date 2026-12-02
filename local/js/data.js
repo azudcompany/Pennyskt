@@ -137,13 +137,13 @@ export const CATEGORIES = [
    frame: qué parte de la foto se ve al acercarse. h: largo de las prendas en metros. */
 export const RACK_GEO = {
   buzos: { type: 'wall', A: [60, 356, 2.3], B: [720, 512, 3.45], t0: 0.25, step: 0.11, out: 0.6, face: 0.7, h: 0.68, hanger: 'top',
-    frame: { x: 0, y: 300, w: 900, h: 760 }, frameM: { x: 80, y: 330, w: 520, h: 700 } },
+    frame: { x: 0, y: 330, w: 900, h: 600 }, frameM: { x: 80, y: 340, w: 520, h: 640 } },
   camisas: { type: 'wall', A: [2650, 410, 2.75], B: [2190, 492, 3.85], t0: 0.38, step: 0.1, out: 0.5, face: 0.7, h: 0.6, hanger: 'top',
-    frame: { x: 2140, y: 380, w: 548, h: 540 }, frameM: { x: 2250, y: 400, w: 438, h: 520 } },
+    frame: { x: 2160, y: 400, w: 528, h: 470 }, frameM: { x: 2250, y: 410, w: 438, h: 500 } },
   verano: { type: 'free', A: [752, 598, 4.3], B: [1030, 650, 4.0], sp1: 0.22, sp2: 0.045, ang: 1.12, h: 0.42, hanger: 'clip',
-    frame: { x: 700, y: 560, w: 420, h: 380 }, frameM: { x: 760, y: 580, w: 300, h: 340 } },
+    frame: { x: 720, y: 575, w: 360, h: 320 }, frameM: { x: 760, y: 585, w: 300, h: 320 } },
   pantalones: { type: 'free', A: [1120, 740, 3.3], B: [1520, 740, 3.3], sp1: 0.22, sp2: 0.05, ang: 1.12, h: 0.75, hanger: 'clip', stand: 0.91,
-    frame: { x: 1060, y: 660, w: 520, h: 620 }, frameM: { x: 1130, y: 680, w: 380, h: 580 } },
+    frame: { x: 1080, y: 690, w: 480, h: 470 }, frameM: { x: 1130, y: 690, w: 380, h: 540 } },
 };
 // Prendas recortadas de la hoja: [grupo, nombre, color, precio, talles, foto de la tienda, x, y, ancho, alto en la hoja]
 export const ATLAS = [
