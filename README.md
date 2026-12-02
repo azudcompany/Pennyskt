@@ -7,12 +7,13 @@ Hecho por **AZUD**.
 ## Dos propuestas
 
 - **Desde la calle** (raíz del sitio, `/`): arranca en el frente del local de Arístides 415, se abre la puerta y la cámara entra hasta el caño con las prendas.
-- **Adentro del local** (`/local/`): arranca con la foto del local y un botón sobre cada mueble. Es una copia independiente en `local/` (su propio HTML, CSS y JS).
-  - **Zonas**: buzos y camperas (perchero de la izquierda), remeras (mesa de la entrada), trajes de baño y bermudas (perchero de verano frente al ventanal), pantalones (mesa del medio), accesorios (vitrina del mostrador), gorras (repisa), outfits (tablas de skate), camisas (perchero de la derecha) y sweaters y chalecos (mesa de la derecha). Al tocar una, la foto se acerca a ese mueble y entra un panel con lo que hay: la vitrina con estantes de vidrio, las mesas con pilas, los percheros con perchas y la pared de outfits. Cada zona tiene su link (`#zona-accesorios`).
-  - **Perchero de buzos**: al bajar, la cámara se arrima al perchero de la izquierda (toma continua hecha con IA) y termina en el perchero 3D, donde se pasan las prendas. "Ver los 24" abre todos los buzos y camperas de la tienda.
-  - **Catálogo real**: `local/js/catalog.js` tiene una selección de pennyskt.com.ar (nombres, precios, colores, talles y fotos de Tiendanube) con todas las subcategorías, más los outfits de su sección Outfits. La grilla "Toda la colección" filtra por categoría y busca en todo.
+- **Adentro del local** (`/local/`): arranca con la foto del local y un botón sobre cada mueble. Es una copia independiente en `local/` (su propio HTML, CSS y JS). Las reglas que pidió Nacho están en `BRIEF.md`.
+  - **Una sola escena**: de fondo va la foto del local con los caños vacíos y, encima, las prendas en 3D colgadas en esos mismos caños desde que abre la página (`local/js/store3d.js`). Acercarse a un perchero es mover la cámara sobre esa misma foto: no hay video ni cambio de escenario.
+  - **Percheros**: buzos y camperas (pared izquierda), camisas (pared derecha), trajes de baño y bermudas (perchero del ventanal) y pantalones (perchero de pie). Al llegar, ahí mismo se pasan las prendas (deslizando, con las flechas o el teclado), se dan vuelta, se elige talle y se agregan a la bolsa. Los buzos se abren bajando; los demás, tocándolos.
+  - **Mesas, vitrina y outfits**: remeras y sweaters (mesas), accesorios (vitrina del mostrador), gorras (repisa) y outfits (tablas de skate). La cámara se acerca al mueble y entra un panel al costado con lo que hay.
+  - **Prendas**: los buzos son los recortes de frente y espalda. Camisas, pantalones, trajes de baño y bermudas son recortes de las fotos de producto de la tienda (sobre fondo blanco), juntos en una sola hoja (`ATLAS` en `local/js/data.js`). La posición de cada caño en la foto está en `RACK_GEO`.
+  - **Catálogo real**: `local/js/catalog.js` tiene una selección de pennyskt.com.ar con todas las subcategorías y los outfits de su sección Outfits. La grilla "Toda la colección" filtra por categoría y busca en todo.
   - En el celu se ve una parte del local: se recorre deslizando la foto de costado, o con los botones de abajo.
-  - Para mover un botón: `ZONES` en `local/js/data.js` (posición en la foto como fracción del ancho y del alto).
 
 Cada una tiene en el pie un link a la otra.
 
