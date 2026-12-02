@@ -79,7 +79,7 @@ function applyScroll() {
   walk.style.setProperty('--p', walkP.toFixed(4));
   walk.classList.toggle('past-copy', walkP > 0.26);
   zones?.setWalk(0, walkP);
-  if (focusId) return;                       // un perchero tocado se queda con la cámara
+  if (focusId || zones?.isOpen()) return;    // un perchero o mueble abierto se queda con la cámara
   if (shop) shop.setZoom(RACK_GEO.buzos.frame, uiArea(), reduceMotion ? (walkP > 0.02 ? 1 : 0) : smooth(walkP / LIVE));
   setRack(walkP >= LIVE * 0.97 ? 'buzos' : null);
 }
@@ -89,7 +89,8 @@ function onScroll() {
   requestAnimationFrame(() => { applyScroll(); ticking = false; });
 }
 addEventListener('scroll', onScroll, { passive: true });
-new ResizeObserver(() => { if (focusId && shop) shop.setZoom(shop.rackRect(focusId), uiArea(), 1); else applyScroll(); }).observe(stage);
+// Al trabar el scroll desaparece la barra y la escena cambia de ancho: se reacomoda sin cortar el acercamiento.
+new ResizeObserver(() => { if (focusId && shop) shop.setArea(uiArea()); else applyScroll(); }).observe(stage);
 $('#rackHint').textContent = matchMedia('(pointer: coarse)').matches
   ? 'Deslizá para pasar, tocá la de adelante para verla'
   : 'Arrastrá para pasar las prendas';

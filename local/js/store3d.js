@@ -367,8 +367,18 @@ export function createStore(container, { background, racks, onReady, onSelect, o
 
   return {
     // Encuadre: rect en píxeles de la foto, area libre en la pantalla, z de 0 (local entero) a 1 (cerca).
-    setZoom(rect, area, z) { anim = null; zoom = { rect, area, z }; applyView(); kick(); },
+    // Si hay un acercamiento en curso hacia el mismo z, no se corta (antes quedaba la promesa colgada y la página trabada).
+    setZoom(rect, area, z) {
+      if (anim) {
+        if (Math.abs(z - anim.to) < 1e-3) return;
+        const d = anim.done; anim = null; d && d();
+      }
+      zoom = { rect, area, z }; applyView(); kick();
+    },
+    // Cambia solo el lugar libre de la pantalla (resize) sin tocar la animación.
+    setArea(area) { zoom.area = area; applyView(); kick(); },
     animateZoom(rect, area, to, ms = 1100) {
+      if (anim) { const d = anim.done; anim = null; d && d(); }
       return new Promise((done) => {
         if (rect) zoom.rect = rect;
         if (area) zoom.area = area;
