@@ -6,14 +6,15 @@ const CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6y
 const TN = 'https://acdn-us.mitiendanube.com/stores/004/541/260/products/';
 
 export const ASSETS = {
-  local: CDN + 'ef29fe6d-9761-4f43-8072-f3750d46313f.jpg',   // local con los buzos de Penny ya colgados en el perchero de la izquierda
-  localBlur: CDN + 'cac23962-9851-4965-95f3-694d19dbb1b5.webp',
+  // Local con todo el catálogo a la vista: buzos a la izquierda, perchero de verano frente al ventanal,
+  // mesa de pantalones en el medio, vitrina de accesorios en el mostrador, camisas y sweaters a la derecha.
+  local: CDN + '992d80b6-ba3d-4e24-b1c0-00a41c356806.webp',
+  localAspect: 2688 / 1520,
   campaign: CDN + 'f94af7b0-a6b4-4040-be31-0f7e89555440.webp',
   campaignMobile: CDN + '145f2000-94b5-4bb7-8d83-7143a80fe962.webp',
   // Toma continua (IA): la cámara se arrima al perchero de la izquierda y termina con las prendas listas para pasar.
   // Un cuadro clave cada 2 para que avance suave con el scroll. Es la misma para compu y celu.
-  walkVideo: CDN + 'a7ede0e9-e1fc-471a-9bc3-7a3c20ff7300.mp4',
-  walkVideoSmall: CDN + 'a7ede0e9-e1fc-471a-9bc3-7a3c20ff7300.mp4',
+  walkVideo: CDN + '6e29a278-8017-49d1-810b-5d056700cb95.mp4',
   // Último cuadro del video, desenfocado: queda de fondo cuando el perchero se vuelve interactivo.
   railBlur: CDN + '333dbcb9-4d22-49d0-8157-781807b615f1.webp',
   // Dónde está el caño del perchero en el video (fracción del alto del cuadro, medido en el último cuadro).
@@ -94,6 +95,30 @@ export const PANTS = [
   { id: 'baggy-blue', name: 'Pantalón Baggy Blue', price: 115900, size: '42', img: TN + '3a2405b7-6e40-9081-7902-d56fc8b689ed-26646f8a020aebb16617927680191426-640-0.webp' },
   { id: 'jogging-vintage', name: 'Jogging Vintage', price: 92200, size: 'M', img: TN + '2daf8c81-df33-4980-a802-098cffcd4944-137c8af36d69a6345a17885632037596-640-0-9ee6af97e6f897d62b17932243912430-640-0.webp' },
   { id: 'combat', name: 'Pantalón Combat', price: 88200, size: '42', img: TN + 'estilo-urbano-con-pantalones-camuflaje-cabaedc62f8ab1f75b17913234076473-640-0.webp' },
+];
+
+/* Zonas del local. x, y: dónde está el mueble en la foto (fracción del ancho y del alto).
+   span: qué parte del ancho de la foto ocupa el mueble al acercarse.
+   kind: cómo se muestra lo que hay adentro (vitrina, mesa con pilas, perchero con perchas, pared de outfits). */
+export const ZONES = [
+  { id: 'buzos', label: 'Buzos y camperas', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true,
+    title: 'Buzos y camperas', lead: 'Lo que está colgado en el perchero y todo lo demás de la temporada.' },
+  { id: 'remeras', label: 'Remeras', x: 0.135, y: 0.74, span: 0.3, kind: 'mesa', cats: ['remeras'],
+    title: 'Remeras', lead: 'Oversize, boxy, overcrop, skinny, musculosas y chombas.' },
+  { id: 'verano', label: 'Trajes de baño y bermudas', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'],
+    title: 'Verano', lead: 'Trajes de baño, bermudas y jorts.' },
+  { id: 'accesorios', label: 'Accesorios', x: 0.64, y: 0.5, span: 0.22, kind: 'vitrina', cats: ['accesorios'],
+    title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
+  { id: 'pantalones', label: 'Pantalones', x: 0.62, y: 0.68, span: 0.32, kind: 'mesa', cats: ['pantalones'],
+    title: 'Pantalones', lead: 'Baggys, rectos, mom, cargo, joggings y jardineras.' },
+  { id: 'outfits', label: 'Outfits', x: 0.672, y: 0.29, span: 0.2, kind: 'outfits',
+    title: 'Outfits', lead: 'Looks armados por la crew. Tocá una prenda para verla.' },
+  { id: 'gorras', label: 'Gorras', x: 0.885, y: 0.255, span: 0.16, kind: 'vitrina', cats: ['accesorios'], tab: 'Gorras y gorros', alias: 'accesorios',
+    title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
+  { id: 'camisas', label: 'Camisas', x: 0.872, y: 0.47, span: 0.22, kind: 'perchero', cats: ['camisas'],
+    title: 'Camisas', lead: 'Manga corta y manga larga, lino, cuadros y estampadas.' },
+  { id: 'sweaters', label: 'Sweaters y chalecos', x: 0.91, y: 0.755, span: 0.2, kind: 'mesa', cats: ['chalecos'],
+    title: 'Sweaters y chalecos', lead: 'Tejidos, crochet y cuero.' },
 ];
 
 export const CATEGORIES = [

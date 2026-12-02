@@ -1,6 +1,11 @@
-// Tienda Penny SKT: catálogo, perchero, detalle, bolsa.
+// Tienda Penny SKT: local con zonas, perchero, detalle, bolsa.
 // El perchero 3D se carga aparte (js/rack3d.js) y si no puede arrancar se usa una fila de prendas en 2D.
+// Las zonas del local (botones sobre la foto) viven en js/zones.js; el catálogo real en js/catalog.js.
 import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT } from './data.js';
+import { ITEMS, itemById, itemsOf, img, sortSizes, CAT_LABEL, OUTFITS } from './catalog.js';
+import { createZones } from './zones.js';
+
+let zones = null;   // zonas del local (se crean más abajo, cuando ya existen la bolsa y el detalle)
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -74,6 +79,7 @@ function measureFrame() {
   uiBottom = Math.max(rail + 0.25, ($('#rackUi').offsetTop - 14) / H);
   walk.style.setProperty('--rail', rail.toFixed(4));
   walk.style.setProperty('--gb', uiBottom.toFixed(4));
+  walk.style.setProperty('--tb', walk.offsetTop + 'px');   // lo que tapan el aviso y el header al cargar: los botones de abajo quedan a la vista
   frameU = -1;
   fitFrame(frameUi);
 }
@@ -121,6 +127,7 @@ function applyScroll() {
   s.setProperty('--u', u.toFixed(4));
   fitFrame(u);
   walk.classList.toggle('past-copy', walkP > 0.26);
+  zones?.setWalk(v, walkP);
   setLive(q > 0.35);
   introQ = 1;   // sin deslizar: las prendas ya están en su lugar al final de la toma
   rack?.intro?.(introQ);
@@ -156,8 +163,8 @@ function openDrawer(el) {
   el.classList.add('on');
   el.setAttribute('aria-hidden', 'false');
   scrim.classList.add('on');
-  document.body.style.overflow = 'hidden';
   openPanel = el;
+  syncLock();
   setTimeout(() => $('[data-close]', el)?.focus(), 60);
 }
 function closeDrawer({ keepScrim = false } = {}) {
@@ -165,17 +172,23 @@ function closeDrawer({ keepScrim = false } = {}) {
   if (!el) return;
   el.classList.remove('on');
   el.setAttribute('aria-hidden', 'true');
-  if (el.id === 'pd') { viewer?.stop(); clearHash(); }
+  if (el.id === 'pd') { viewer?.stop(); clearHash(); pdItem = null; }
   openPanel = null;
   if (!keepScrim) {
     scrim.classList.remove('on');
-    document.body.style.overflow = '';
+    syncLock();
     lastFocus?.focus?.({ preventScroll: true });
   }
 }
+let zoneLocked = false;
+function syncLock() { document.body.style.overflow = openPanel || zoneLocked ? 'hidden' : ''; }
 scrim.addEventListener('click', () => closeDrawer());
 $$('[data-close]').forEach((b) => b.addEventListener('click', () => closeDrawer()));
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && openPanel) closeDrawer(); });
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (openPanel) closeDrawer();
+  else if (zones?.isOpen()) zones.close();
+});
 $('#menuBtn').addEventListener('click', () => openDrawer($('#mnav')));
 $$('.mnav a').forEach((a) => a.addEventListener('click', () => closeDrawer()));
 $('#accBtn').addEventListener('click', () => toast('En la web final acá entrás a tu cuenta y tus compras'));
@@ -227,7 +240,7 @@ function drawCart() {
   const c = $('#bagCount'); c.textContent = count; c.dataset.n = count;
   $('#citems').innerHTML = cart.length
     ? cart.map((x, i) => `<div class="ci"><img src="${esc(x.img)}" alt=""><div><div class="n">${esc(x.name)}</div><div class="m">Talle ${esc(x.size)}</div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="Quitar uno">−</button><span>${x.q}</span><button data-i="${i}" data-d="1" aria-label="Sumar uno">+</button></div></div><div class="p price">${money(x.price * x.q)}</div></div>`).join('')
-    : '<p class="c-empty">Tu bolsa está vacía. Elegí algo del perchero.</p>';
+    : '<p class="c-empty">Tu bolsa está vacía. Elegí algo del local.</p>';
   const left = FREE_SHIPPING - total;
   $('#shipTxt').innerHTML = total === 0 ? `Envío gratis a sucursal desde <strong>${money(FREE_SHIPPING)}</strong>`
     : left > 0 ? `Te faltan <strong>${money(left)}</strong> para el envío gratis` : '<strong>Tenés envío gratis a sucursal</strong>';
@@ -377,10 +390,12 @@ function setView(v) {
 function openDetail(id, view = 'front') {
   const p = byId(id);
   if (!p) return;
-  detail = p; detailSize = null;
+  detail = p; detailSize = null; pdItem = null;
+  $('#pd').classList.remove('cat');
+  $('#pdColors').hidden = true; $('#pdOne').hidden = true; $('#pdSizes').hidden = false; $('#pdSizeLbl').hidden = false;
   $('#pdName').textContent = p.name;
   $('#pdColor').textContent = `${p.color}, ${p.cat === 'buzo' ? 'buzo' : 'campera'} de diseño propio`;
-  $('#pdPrice').textContent = money(p.price);
+  $('#pdPrice').innerHTML = money(p.price);
   $('#pdTr').textContent = `${money(transfer(p.price))} con transferencia`;
   $('#pdSizes').innerHTML = sizeButtons(p, null);
   $('#pdDesc').textContent = p.desc;
@@ -398,17 +413,34 @@ function openDetail(id, view = 'front') {
   setView(view === 'back' && p.back ? 'back' : 'front');
 }
 function clearHash() { if (location.hash.startsWith('#prenda-')) history.replaceState(null, '', location.pathname + location.search); }
-function openFromHash() { const m = location.hash.match(/^#prenda-([\w-]+)$/); if (m && byId(m[1])) openDetail(m[1]); }
+function openFromHash() {
+  const z = location.hash.match(/^#zona-([\w-]+)$/);
+  if (z) { zones.open(z[1]); return; }
+  const m = location.hash.match(/^#prenda-([\w-]+)$/);
+  if (!m) return;
+  if (byId(m[1])) openDetail(m[1]);
+  else if (itemById(m[1])) openItem(m[1]);
+}
 addEventListener('hashchange', openFromHash);
 $('#pdViews').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
-bindSizes($('#pdSizes'), (s) => { detailSize = s; });
+bindSizes($('#pdSizes'), (s) => { if (pdItem) pdItemSize = s; else detailSize = s; });
 $('#pdAdd').addEventListener('click', () => {
-  if (!detailSize) return askForSize($('#pdSizes'));
-  addGarment(detail, detailSize);
+  if (pdItem) {
+    const v = pdItem.variants[pdVi];
+    if (v.sizes.length && !pdItemSize) return askForSize($('#pdSizes'));
+    addItem(pdItem, pdVi, pdItemSize || 'Único');
+  } else {
+    if (!detailSize) return askForSize($('#pdSizes'));
+    addGarment(detail, detailSize);
+  }
   closeDrawer({ keepScrim: true });
   setTimeout(() => openDrawer($('#cart')), 300);
 });
-$('#combo').addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (!b) return; addPants(b.dataset.p); b.textContent = 'Sumado'; });
+$('#combo').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-p]');
+  if (!b) return;
+  addPants(b.dataset.p); b.textContent = 'Sumado';
+});
 $('#guideBtn').addEventListener('click', () => { $('#guide').hidden = !$('#guide').hidden; });
 $('#pdShare').addEventListener('click', async () => {
   const url = `${location.origin}${location.pathname}#prenda-${detail.id}`;
@@ -416,36 +448,134 @@ $('#pdShare').addEventListener('click', async () => {
 });
 $$('[data-guide]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openDetail(current.id); $('#guide').hidden = false; }));
 
-/* ---------- grilla con búsqueda y orden ---------- */
+/* ---------- detalle de un producto del catálogo (foto de la tienda, colores, talles) ---------- */
+let pdItem = null, pdVi = 0, pdItemSize = null;
+const capf = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
+const COMBINE = { remeras: ['pantalones', 'bermudas-y-shorts', 'accesorios'], camisas: ['pantalones', 'bermudas-y-shorts', 'accesorios'],
+  buzos: ['pantalones', 'accesorios', 'remeras'], chalecos: ['remeras', 'pantalones', 'accesorios'], pantalones: ['remeras', 'camisas', 'accesorios'],
+  'bermudas-y-shorts': ['remeras', 'camisas', 'accesorios'], mallas: ['accesorios', 'remeras', 'camisas'], accesorios: ['remeras', 'pantalones', 'camisas'] };
+function hashOf(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function combosFor(p) {
+  return (COMBINE[p.cat] || ['remeras', 'pantalones', 'accesorios']).map((c, i) => {
+    const list = itemsOf(c);
+    return list[(hashOf(p.id) + i * 7) % list.length];
+  });
+}
+function setItemVariant(i) {
+  const p = pdItem;
+  pdVi = i; pdItemSize = null;
+  const v = p.variants[i];
+  $$('#pdColors .clr').forEach((b) => b.setAttribute('aria-checked', +b.dataset.i === i));
+  $('#pdLook').src = img(v.img, 1024);
+  $('#pdLook').alt = `${p.name} ${v.color}`.trim();
+  $('#pdColor').textContent = [capf(v.color), (p.sub || CAT_LABEL[p.cat]).toLowerCase()].filter(Boolean).join(', ');
+  const sizes = sortSizes(v.sizes);
+  $('#pdSizes').hidden = !sizes.length; $('#pdSizeLbl').hidden = !sizes.length; $('#pdOne').hidden = !!sizes.length;
+  $('#pdSizes').innerHTML = sizes.map((s) => `<button class="sz" role="radio" aria-checked="false" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+}
+function openItem(id, vi = 0) {
+  const p = itemById(id);
+  if (!p) return;
+  pdItem = p; detail = null;
+  $('#pd').classList.add('cat');
+  $('#pdLook').hidden = false;
+  viewer?.stop();
+  $('#pdName').textContent = p.name;
+  $('#pdPrice').innerHTML = money(p.price) + (p.compare ? ` <s>${money(p.compare)}</s>` : '');
+  $('#pdTr').textContent = `${money(transfer(p.price))} con transferencia`;
+  const many = p.variants.length > 1;
+  $('#pdColors').hidden = !many;
+  $('#pdColors').innerHTML = many ? p.variants.map((v, i) => `<button class="clr" role="radio" aria-checked="false" data-i="${i}"><img src="${img(v.img, 240)}" alt=""><span>${esc(capf(v.color) || 'Único')}</span></button>`).join('') : '';
+  setItemVariant(Math.min(vi, p.variants.length - 1));
+  $('#guide').hidden = true;
+  $('#pdDesc').textContent = 'Foto, precio y talles de la tienda actual. En la web final la descripción y el stock llegan solos desde Tiendanube.';
+  $('#combo').innerHTML = combosFor(p).map((c) => `<div class="cc"><img src="${img(c.variants[0].img, 320)}" alt="" loading="lazy"><b>${esc(c.name)}</b><span class="price">${money(c.price)}</span><button data-item="${c.id}">Ver</button></div>`).join('');
+  openDrawer($('#pd'));
+  $('#pd .d-body').scrollTop = 0;
+  history.replaceState(null, '', `#prenda-${p.id}`);
+}
+$('#pdColors').addEventListener('click', (e) => { const b = e.target.closest('.clr'); if (b && pdItem) setItemVariant(+b.dataset.i); });
+function addItem(p, vi, size) {
+  const v = p.variants[vi];
+  addToCart({ key: `${p.id}-${vi}-${size}`, id: p.id, name: `${p.name}${v.color ? ' ' + capf(v.color) : ''}`, size, price: p.price, img: img(v.img, 240) });
+}
+
+/* ---------- zonas del local ---------- */
+zones = createZones({
+  walk, stage, reduceMotion,
+  onWalk: () => $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }),
+  onProduct: (id, vi) => openItem(id, vi),
+  onLock: (on) => { zoneLocked = on; syncLock(); },
+});
+$('#rackAll').textContent = `Ver los ${itemsOf('buzos').length}`;
+$('#rackAll').setAttribute('aria-label', `Ver los ${itemsOf('buzos').length} buzos y camperas`);
+
+/* ---------- grilla con búsqueda, categorías y orden (catálogo real) ---------- */
 const SORTS = {
   featured: () => 0,
   'price-asc': (a, b) => a.price - b.price,
   'price-desc': (a, b) => b.price - a.price,
 };
-const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const GRID_CATS = [['all', 'Todo'], ...Object.entries(CAT_LABEL)];
+let gridCat = 'all', gridShown = 24;
+$('#gcats').innerHTML = GRID_CATS.map(([k, label]) => `<button class="gcat" role="tab" aria-selected="${k === 'all'}" data-k="${k}">${label} <small>${k === 'all' ? ITEMS.length : itemsOf(k).length}</small></button>`).join('');
+$('#gcats').addEventListener('click', (e) => {
+  const b = e.target.closest('.gcat');
+  if (!b) return;
+  gridCat = b.dataset.k; gridShown = 24;
+  $$('.gcat', $('#gcats')).forEach((x) => x.setAttribute('aria-selected', x === b));
+  renderGrid();
+});
+function gridList() {
+  const k = norm($('#q').value.trim());
+  return ITEMS.filter((p) => (gridCat === 'all' || p.cat === gridCat)
+    && (!k || norm(`${p.name} ${p.sub} ${CAT_LABEL[p.cat]} ${p.variants.map((v) => v.color).join(' ')}`).includes(k)))
+    .sort(SORTS[$('#sort').value]);
+}
 function renderGrid() {
   const q = $('#q').value.trim();
-  const k = norm(q);
-  const list = PRODUCTS.filter((p) => !k || norm(`${p.name} ${p.color} ${p.cat}`).includes(k)).sort(SORTS[$('#sort').value]);
-  $('#grid').innerHTML = list.map((p) => `<article class="card">
-    <button class="card-img" data-open="${p.id}" aria-label="Ver ${esc(p.name)} ${esc(p.color)}">${p.back ? `<img class="alt" src="${p.back}" alt="" loading="lazy">` : ''}<img src="${p.front}" alt="${esc(p.name)} ${esc(p.color)}" loading="lazy">${p.sizes.length < 4 ? '<span class="badge">Últimos talles</span>' : ''}</button>
-    <h3>${esc(p.name)}</h3><p class="col">${esc(p.color)}</p>
+  const list = gridList();
+  $('#grid').innerHTML = list.slice(0, gridShown).map((p) => {
+    const v = p.variants[0], v2 = p.variants[1];
+    const sizes = sortSizes(v.sizes);
+    return `<article class="card">
+    <button class="card-img photo" data-item="${p.id}" aria-label="Ver ${esc(p.name)}">${v2 && v2.img !== v.img ? `<img class="alt" src="${img(v2.img, 480)}" alt="" loading="lazy">` : ''}<img src="${img(v.img, 480)}" alt="${esc(p.name)}" loading="lazy">${p.compare ? '<span class="badge">Oferta</span>' : ''}</button>
+    <h3>${esc(p.name)}</h3><p class="col">${p.variants.length > 1 ? `${p.variants.length} colores` : esc(capf(v.color))}</p>
     <p class="cp"><b class="price">${money(p.price)}</b><span class="price">${money(transfer(p.price))} con transferencia</span></p>
-    <div class="qs" data-id="${p.id}"><span class="qs-l">Agregar talle</span>${SIZES.map((s) => `<button ${p.sizes.includes(s) ? '' : 'disabled'} data-s="${s}" aria-label="Agregar talle ${s}">${s}</button>`).join('')}</div>
-  </article>`).join('');
-  $('#result').textContent = q ? `${list.length} ${list.length === 1 ? 'prenda' : 'prendas'} para “${q}”` : '';
+    <div class="qs" data-item="${p.id}">${sizes.length ? `<span class="qs-l">Agregar talle</span>${sizes.slice(0, 7).map((s) => `<button data-s="${esc(s)}" aria-label="Agregar talle ${esc(s)}">${esc(s)}</button>`).join('')}` : '<button class="qs-one" data-s="Único">Agregar a la bolsa</button>'}</div>
+  </article>`;
+  }).join('');
+  $('#result').textContent = q ? `${list.length} ${list.length === 1 ? 'producto' : 'productos'} para “${q}”` : '';
   const empty = $('#empty');
   empty.hidden = list.length > 0;
-  if (!list.length) empty.textContent = `No hay prendas que coincidan con “${q}”. Probá con un color, como negro o marrón.`;
+  if (!list.length) empty.textContent = `No hay productos que coincidan con “${q}”. Probá con un color, como negro, o un tipo, como baggy.`;
+  $('#more').hidden = list.length <= gridShown;
+  $('#more').textContent = `Ver más (${list.length - gridShown})`;
 }
-$('#q').addEventListener('input', renderGrid);
+$('#q').addEventListener('input', () => { gridShown = 24; renderGrid(); });
 $('#sort').addEventListener('change', renderGrid);
-$('#grid').addEventListener('click', (e) => { const b = e.target.closest('.qs button'); if (b) addGarment(byId(b.parentElement.dataset.id), b.dataset.s); });
-document.addEventListener('click', (e) => { const o = e.target.closest('[data-open]'); if (o) openDetail(o.dataset.open); });
+$('#more').addEventListener('click', () => { gridShown += 24; renderGrid(); });
+$('#grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.qs button');
+  if (b) addItem(itemById(b.parentElement.dataset.item), 0, b.dataset.s);
+});
+document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-open]');
+  if (o) { openDetail(o.dataset.open); return; }
+  const it = e.target.closest('[data-item]:not(.qs)');
+  if (it && !e.target.closest('.qs')) { openItem(it.dataset.item); return; }
+  const z = e.target.closest('[data-zone-open]');
+  if (z) { e.preventDefault(); closeDrawer(); zones.open(z.dataset.zoneOpen); return; }
+  const w = e.target.closest('[data-walk]');
+  if (w) { e.preventDefault(); closeDrawer(); if (zones.isOpen()) zones.close(); $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  const lk = e.target.closest('[data-look]');
+  if (lk) zones.open('outfits', { look: lk.dataset.look });
+});
 
-/* ---------- la crew ---------- */
+/* ---------- outfits de la crew ---------- */
 const crew = $('#crewRow');
-crew.innerHTML = PRODUCTS.map((p) => `<button class="look" data-open="${p.id}"><img src="${p.look}" alt="${esc(p.name)} puesto" loading="lazy"><b>${esc(p.name)}</b><span>${esc(p.color)}</span></button>`).join('');
+crew.innerHTML = OUTFITS.map((o) => `<button class="look" data-look="${o.id}"><img src="${o.photo}" alt="Outfit ${esc(o.name)}" loading="lazy"><b>${esc(o.name)}</b><span>${esc(o.desc)}</span></button>`).join('');
 $('#crewNext').addEventListener('click', () => crew.scrollBy({ left: crew.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' }));
 $('#crewPrev').addEventListener('click', () => crew.scrollBy({ left: -crew.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
