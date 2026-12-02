@@ -7,7 +7,12 @@ Hecho por **AZUD**.
 ## Dos propuestas
 
 - **Desde la calle** (raíz del sitio, `/`): arranca en el frente del local de Arístides 415, se abre la puerta y la cámara entra hasta el caño con las prendas.
-- **Adentro del local** (`/local/`): arranca adentro, con los buzos de Penny ya colgados en el perchero de la izquierda. Al bajar, la cámara se arrima a ese perchero (toma continua hecha con IA) y termina en el perchero 3D, donde se pasan las prendas. Es una copia independiente en `local/` (su propio HTML, CSS y JS).
+- **Adentro del local** (`/local/`): arranca con la foto del local y un botón sobre cada mueble. Es una copia independiente en `local/` (su propio HTML, CSS y JS).
+  - **Zonas**: buzos y camperas (perchero de la izquierda), remeras (mesa de la entrada), trajes de baño y bermudas (perchero de verano frente al ventanal), pantalones (mesa del medio), accesorios (vitrina del mostrador), gorras (repisa), outfits (tablas de skate), camisas (perchero de la derecha) y sweaters y chalecos (mesa de la derecha). Al tocar una, la foto se acerca a ese mueble y entra un panel con lo que hay: la vitrina con estantes de vidrio, las mesas con pilas, los percheros con perchas y la pared de outfits. Cada zona tiene su link (`#zona-accesorios`).
+  - **Perchero de buzos**: al bajar, la cámara se arrima al perchero de la izquierda (toma continua hecha con IA) y termina en el perchero 3D, donde se pasan las prendas. "Ver los 24" abre todos los buzos y camperas de la tienda.
+  - **Catálogo real**: `local/js/catalog.js` tiene una selección de pennyskt.com.ar (nombres, precios, colores, talles y fotos de Tiendanube) con todas las subcategorías, más los outfits de su sección Outfits. La grilla "Toda la colección" filtra por categoría y busca en todo.
+  - En el celu se ve una parte del local: se recorre deslizando la foto de costado, o con los botones de abajo.
+  - Para mover un botón: `ZONES` en `local/js/data.js` (posición en la foto como fracción del ancho y del alto).
 
 Cada una tiene en el pie un link a la otra.
 
@@ -56,4 +61,4 @@ python3 -m http.server 8000
 - Conectar el catálogo y el pago a la API de Tiendanube (hoy los datos están en `js/data.js`).
 - Reemplazar el frente y la pared recreados con IA por fotos reales del local.
 - Cargar la guía de talles real (las medidas actuales son de ejemplo).
-- Pasar el perchero a remeras, pantalones, camisas y accesorios.
+- En `/local/`: traer el catálogo completo y el stock desde Tiendanube (hoy es una selección bajada a mano el 2/12/2026) y reemplazar la foto del local, hecha con IA, por una foto real con los mismos muebles.

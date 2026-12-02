@@ -83,7 +83,8 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     hx = clamp01(drag.hx - dx / Math.max(1, r.w - r.W));
     applyCrop(); hideHint();
   }, { passive: true });
-  const endDrag = () => { if (drag?.moved) swallowClick = true; drag = null; };
+  // El click que sigue a un arrastre no abre la zona (llega en el mismo turno que el pointerup).
+  const endDrag = () => { if (drag?.moved) { swallowClick = true; setTimeout(() => { swallowClick = false; }, 0); } drag = null; };
   addEventListener('pointerup', endDrag);
   addEventListener('pointercancel', () => { drag = null; });
 
@@ -182,21 +183,23 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     const vw = innerWidth, vh = innerHeight;
     const top = Math.max(0, $('.hdr').getBoundingClientRect().bottom);
     const sheet = sheetQ.matches;
+    const left = !sheet && z.x > 0.75;   // muebles de la derecha: el panel entra por la izquierda
+    const pw = panel.offsetWidth;
     const area = sheet
       ? { x: 0, y: top, w: vw, h: Math.max(80, vh - top - panel.offsetHeight) }
-      : { x: 0, y: top, w: vw - panel.offsetWidth, h: vh - top };
-    return { area, top };
+      : { x: left ? pw : 0, y: top, w: vw - pw, h: vh - top };
+    return { area, top, left };
   }
+  // La foto tiene que cubrir lo que se ve (lo de abajo del panel queda tapado).
   function transformFor(z, r) {
     const { area } = target(z);
-    const vw = innerWidth, vh = innerHeight;
     let s = area.w / (z.span * r.w);
     s = Math.min(sheetQ.matches ? 2.6 : 3.2, Math.max(1, s));
     const fx = z.x * r.w * s, fy = z.y * r.h * s;
     let tx = area.x + area.w / 2 - r.x - fx;
     let ty = area.y + area.h * 0.5 - r.y - fy;
-    tx = Math.min(-r.x, Math.max(vw - r.x - r.w * s, tx));
-    ty = Math.min(zt - r.y, Math.max(vh - r.y - r.h * s, ty));
+    tx = Math.min(area.x - r.x, Math.max(area.x + area.w - r.x - r.w * s, tx));
+    ty = Math.min(area.y - r.y, Math.max(area.y + area.h - r.y - r.h * s, ty));
     return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
   }
   // La zona arranca debajo del header: todo se calcula en coordenadas de pantalla y al final se corre zt.
@@ -228,6 +231,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     const flat = !wasOpen && !fromHero && z.walk; // buzos desde el perchero: el perchero queda de fondo
     zoneEl.dataset.kind = z.kind;
     zoneEl.classList.toggle('flat', flat);
+    zoneEl.classList.toggle('side-l', target(z).left);
     $('#zoneTitle').textContent = z.title;
     const list = z.cats ? listOf(z) : [];
     $('#zoneLead').textContent = z.lead;
