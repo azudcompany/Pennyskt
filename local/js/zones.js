@@ -1,6 +1,6 @@
 // Zonas del local: botones sobre la foto y lo que se abre al tocarlos.
-// La foto de la zona arranca exactamente donde está la del inicio y se acerca al mueble; el panel entra al costado
-// (abajo en el celu) con lo que hay en ese mueble: vitrina, mesa con pilas, perchero con perchas o pared de outfits.
+// Los percheros (buzos, camisas, verano, pantalones) se abren acercando la cámara de la escena 3D (lo maneja app.js).
+// Mesas, vitrina y outfits: la misma cámara se acerca al mueble y entra un panel al costado (abajo en el celu).
 import { ASSETS, ZONES } from './data.js';
 import { itemsOf, OUTFITS, img, itemById } from './catalog.js';
 
@@ -12,17 +12,15 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
-export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLock }) {
+export function createZones({ walk, stage, reduceMotion, onRack, onProduct, onLock, onZoom, onUnzoom, beforeOpen, hasStage }) {
   const layer = $('#hotspots');
   const zoneEl = $('#zone');
-  const photo = $('#zonePhoto');
   const panel = $('#zonePanel');
   const body = $('#zoneBody');
   const tabsEl = $('#zoneTabs');
   const mobileQ = matchMedia('(max-aspect-ratio: 9/10)');
   const sheetQ = matchMedia('(max-width: 760px)');
   const A = ASSETS.localAspect;
-  photo.style.backgroundImage = `url("${ASSETS.local}")`;
 
   /* ---------- botones sobre la foto ---------- */
   layer.innerHTML = ZONES.map((z, i) => `<button class="hs" style="--i:${i}" data-zone="${z.id}" aria-label="${esc(z.label)}${z.walk ? ': ir al perchero' : ': ver lo que hay'}"><span class="hs-in"><span class="hs-dot" aria-hidden="true"></span><span class="hs-label">${z.short ? `<span class="l-long">${esc(z.label)}</span><span class="l-short">${esc(z.short)}</span>` : esc(z.label)}</span></span></button>`).join('');
@@ -33,6 +31,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
   let ox = 0.5;             // recorte aplicado
   let heroP = 0;            // avance del recorrido (0 = foto del inicio)
   let walkV = 0;
+  let panHook = null;
   function imageRect() {    // dónde cae la foto dentro de la escena (object-fit: cover)
     const W = stage.clientWidth, H = stage.clientHeight;
     const w = Math.max(W, H * A), h = w / A;
@@ -54,6 +53,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
       ox = hx * (1 - k) + (0.16 + walkV * 0.34) * k;
     } else ox = 0.5;
     walk.style.setProperty('--ox', (ox * 100).toFixed(2) + '%');
+    panHook?.(ox);
     if (heroP < 0.03) place();
   }
   function setWalk(v, p) {
@@ -93,7 +93,7 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     if (!b) return;
     if (swallowClick) { swallowClick = false; return; }
     const z = ZONES.find((x) => x.id === b.dataset.zone);
-    if (z.walk && b.closest('#hotspots, #zoneChips')) { onWalk(); return; }
+    if (z.rack) { onRack(z.id); return; }
     open(z.id, { from: b });
   }
   layer.addEventListener('click', onSpot);
@@ -177,8 +177,8 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     if ((e.deltaY > 0 && t.scrollLeft < max - 1) || (e.deltaY < 0 && t.scrollLeft > 0)) { t.scrollLeft += e.deltaY; e.preventDefault(); }
   }, { passive: false });
 
-  /* ---------- acercarse al mueble ---------- */
-  let fromHero = false, lastFocus = null, closeT = 0;
+  /* ---------- acercarse al mueble (con la cámara de la escena) ---------- */
+  let lastFocus = null, closeT = 0;
   function target(z) {
     const vw = innerWidth, vh = innerHeight;
     const top = Math.max(0, $('.hdr').getBoundingClientRect().bottom);
@@ -190,47 +190,25 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
       : { x: left ? pw : 0, y: top, w: vw - pw, h: vh - top };
     return { area, top, left };
   }
-  // La foto tiene que cubrir lo que se ve (lo de abajo del panel queda tapado).
-  function transformFor(z, r) {
+  // Lugar libre en coordenadas de la escena (la escena arranca debajo del aviso y el header).
+  function stageArea(z) {
     const { area } = target(z);
-    let s = area.w / (z.span * r.w);
-    s = Math.min(sheetQ.matches ? 2.6 : 3.2, Math.max(1, s));
-    const fx = z.x * r.w * s, fy = z.y * r.h * s;
-    let tx = area.x + area.w / 2 - r.x - fx;
-    let ty = area.y + area.h * 0.5 - r.y - fy;
-    tx = Math.min(area.x - r.x, Math.max(area.x + area.w - r.x - r.w * s, tx));
-    ty = Math.min(area.y - r.y, Math.max(area.y + area.h - r.y - r.h * s, ty));
-    return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    const s = stage.getBoundingClientRect();
+    const pad = 24;
+    return { x: area.x - s.left + pad, y: area.y - s.top + pad, w: area.w - pad * 2, h: area.h - pad * 2 };
   }
-  // La zona arranca debajo del header: todo se calcula en coordenadas de pantalla y al final se corre zt.
-  let zt = 0;
-  function setPhoto(r, t) {
-    Object.assign(photo.style, { left: r.x + 'px', top: (r.y - zt) + 'px', width: r.w + 'px', height: r.h + 'px' });
-    if (t) photo.style.transform = t;
-  }
-  function photoRect(z) {
-    if (fromHero) {
-      const s = stage.getBoundingClientRect();
-      const r = imageRect();
-      return { x: s.left + r.x, y: s.top + r.y, w: r.w, h: r.h };
-    }
-    // Abierta desde el menú o un link: la foto cubre la pantalla, centrada en el mueble.
-    const vw = innerWidth, vh = innerHeight;
-    const w = Math.max(vw, vh * A), h = w / A;
-    return { x: (vw - w) * z.x, y: (vh - h) * 0.25, w, h };
-  }
+  const frameOf = (z) => z.frame || ZONES.find((x) => x.id === z.id)?.frame;
 
   function open(id, { tab, look, from } = {}) {
     const z = ZONES.find((x) => x.id === id);
     if (!z) return;
     clearTimeout(closeT);
     const wasOpen = !!cur;
+    if (!wasOpen) beforeOpen?.();
     cur = z;
     curTab = tab || z.tab || 'Todo';
-    fromHero = !wasOpen && heroP < 0.02 && stage.getBoundingClientRect().top > -20;
-    const flat = !wasOpen && !fromHero && z.walk; // buzos desde el perchero: el perchero queda de fondo
     zoneEl.dataset.kind = z.kind;
-    zoneEl.classList.toggle('flat', flat);
+    zoneEl.classList.toggle('flat', !hasStage());
     zoneEl.classList.toggle('side-l', target(z).left);
     $('#zoneTitle').textContent = z.title;
     const list = z.cats ? listOf(z) : [];
@@ -242,47 +220,34 @@ export function createZones({ walk, stage, reduceMotion, onWalk, onProduct, onLo
     if (!wasOpen) {
       zoneEl.classList.remove('closing');
       lastFocus = from || document.activeElement;
-      zt = target(z).top;
-      zoneEl.style.setProperty('--zt', zt + 'px');
+      zoneEl.style.setProperty('--zt', target(z).top + 'px');
       zoneEl.hidden = false;
       onLock(true);
-    }
-    const r = photoRect(z);
-    setPhoto(r);
-    const finalT = transformFor(z, r);
-    if (wasOpen) photo.style.transform = finalT;
-    else {
-      photo.classList.add('still');
-      photo.style.transform = fromHero ? 'none' : finalT;
-      void photo.offsetWidth;
-      photo.classList.remove('still');
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        zoneEl.classList.add('on');
-        photo.style.transform = finalT;
-      }));
+      requestAnimationFrame(() => requestAnimationFrame(() => zoneEl.classList.add('on')));
       setTimeout(() => $('#zoneBack').focus({ preventScroll: true }), reduceMotion ? 0 : 420);
     }
-    history.replaceState(null, '', `#zona-${z.alias || z.id}`);
+    const rect = z.rack ? null : frameOf(z);   // en los percheros la cámara ya está donde tiene que estar
+    if (rect) onZoom(rect, stageArea(z));
+    if (!z.alias) history.replaceState(null, '', `#zona-${z.id}`);
     if (look) setTimeout(() => $(`#look-${look}`)?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }), 500);
   }
-  function close() {
+  function close(quiet) {
     if (!cur) return;
     zoneEl.classList.remove('on');
-    zoneEl.classList.add('closing');   // se aleja y se funde con la foto del inicio, que está debajo
-    if (fromHero) photo.style.transform = 'none';
+    zoneEl.classList.add('closing');
     cur = null;
-    if (location.hash.startsWith('#zona-')) history.replaceState(null, '', location.pathname + location.search);
+    if (!quiet && location.hash.startsWith('#zona-')) history.replaceState(null, '', location.pathname + location.search);
+    if (!quiet) onUnzoom();
     closeT = setTimeout(() => {
       zoneEl.hidden = true;
       onLock(false);
-      lastFocus?.focus?.({ preventScroll: true });
-    }, reduceMotion ? 0 : 620);
+      if (!quiet) lastFocus?.focus?.({ preventScroll: true });
+    }, reduceMotion ? 0 : 560);
   }
   $('#zoneBack').addEventListener('click', close);
   $('#zoneShade').addEventListener('click', close);
-  addEventListener('resize', () => { if (cur) { const r = photoRect(cur); setPhoto(r, transformFor(cur, r)); } });
 
   applyCrop();
   place();
-  return { setWalk, open, close, isOpen: () => !!cur, place };
+  return { setWalk, open, close, isOpen: () => !!cur, place, setPanHook(fn) { panHook = fn; fn(ox); } };
 }

@@ -100,3 +100,16 @@ export const OUTFITS = RAW_OUTFITS.map(([name, photo, desc, pieces]) => ({
     return { id: p.id, vi };
   }).filter(Boolean),
 }));
+
+// Prendas del perchero que no están en la selección: se suman al catálogo para que tengan su detalle.
+// Devuelve el id del producto y el número de color.
+export function ensureItem({ cat, sub, name, price, color, photo, sizes }) {
+  let p = ITEMS.find((x) => x.name === name && x.cat === cat) || ITEMS.find((x) => x.name === name);
+  if (!p) {
+    p = { id: makeId(name), cat, name, price, compare: 0, sub: sub || '', variants: [] };
+    ITEMS.push(p);
+  }
+  let vi = p.variants.findIndex((v) => v.color.toLowerCase() === color.toLowerCase());
+  if (vi < 0) { p.variants.push({ color, img: photo, sizes }); vi = p.variants.length - 1; }
+  return { id: p.id, vi };
+}

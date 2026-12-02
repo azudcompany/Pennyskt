@@ -1,8 +1,8 @@
 // Tienda Penny SKT: local con zonas, perchero, detalle, bolsa.
 // El perchero 3D se carga aparte (js/rack3d.js) y si no puede arrancar se usa una fila de prendas en 2D.
 // Las zonas del local (botones sobre la foto) viven en js/zones.js; el catálogo real en js/catalog.js.
-import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT } from './data.js';
-import { ITEMS, itemById, itemsOf, img, sortSizes, CAT_LABEL, OUTFITS } from './catalog.js';
+import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT, RACK_GEO, ATLAS, ZONES } from './data.js';
+import { ITEMS, itemById, itemsOf, img, sortSizes, CAT_LABEL, OUTFITS, ensureItem } from './catalog.js';
 import { createZones } from './zones.js';
 
 let zones = null;   // zonas del local (se crean más abajo, cuando ya existen la bolsa y el detalle)
@@ -39,118 +39,49 @@ if (!reduceMotion) {
   }, 4200);
 }
 
-/* ---------- entrada al local y perchero: una sola escena ----------
-   Al bajar, el video avanza cuadro a cuadro y la cámara gira hasta quedar frente al caño.
-   Ahí el fondo se desenfoca y las prendas reales entran por ese mismo caño: el perchero 3D
-   se dibuja encima del caño del video y desde ese momento se pueden pasar las prendas.
-   Si el video no carga, la foto hace el recorrido con CSS (paneo a la izquierda y acercamiento). */
-let rack = null;    // perchero 3D (se crea en start3D)
-let viewer = null;  // visor 3D del detalle
+/* ---------- el local: una sola escena ----------
+   La foto del local con los caños vacíos y las prendas en 3D colgadas ahí desde que abre la página (js/store3d.js).
+   Bajar acerca la cámara al perchero de buzos; tocar otro perchero la acerca a ese. Siempre es la misma foto
+   y son siempre las mismas prendas: al llegar, ahí mismo se pasan, se dan vuelta y se elige talle.
+   Si el navegador no tiene 3D, queda la foto y los percheros se abren como lista. */
+let shop = null;        // escena 3D del local
+let viewer = null;      // visor 3D del detalle
+let store3d = null;     // módulo de la escena (también trae el visor)
 const walk = $('#walk');
 const stage = $('#stage');
-const walkVideo = $('#walkVideo');
-const rackLayer = $('#rackLayer');
-const V_END = 0.66;            // el video termina en este punto del recorrido
-const Q0 = 0.64, Q1 = 0.80;    // la toma termina con el perchero armado: el 3D lo reemplaza en el mismo lugar; después queda fijo un rato
+const LIVE = 0.55;      // desde acá del recorrido el perchero de buzos ya se usa
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
-let walkP = 0, ticking = false, videoReady = false, vCur = 0, vTarget = 0, vRaf = 0, pending = 0, live = false, introQ = 0, rackShown = 0;
+let walkP = 0, ticking = false, rackId = null, focusId = null;
 function walkProgress() {
-  if (reduceMotion) return 1;
   const r = walk.getBoundingClientRect();
   return clamp01(-r.top / (walk.offsetHeight - innerHeight));
 }
-// Dónde cae el caño del video en pantalla (el video se recorta con object-fit: cover y object-position 50% 25%).
-function railOnScreen() {
+// Lugar libre de la escena arriba del panel de la prenda: ahí tiene que entrar el perchero al acercarse.
+function uiArea() {
   const W = stage.clientWidth, H = stage.clientHeight;
-  const aspect = walkVideo.videoWidth ? walkVideo.videoWidth / walkVideo.videoHeight : ASSETS.videoAspect;
-  const rh = Math.max(H, W / aspect);
-  return (ASSETS.railInVideo * rh - (rh - H) * 0.25) / H;
-}
-// Caño y ruedo de las prendas, como fracción del alto de la escena. Las prendas terminan arriba de los controles.
-let frameFr = { rail: 0.2, bottom: 0.76 };
-// La toma termina con las prendas del tamaño que tienen en compu (del caño al ruedo: VIDEO_SPAN del alto).
-// En el celu el panel de abajo es más alto: al aparecer, las prendas se achican hasta quedar arriba del panel.
-const VIDEO_SPAN = 0.5266;
-let uiBottom = 0.73, frameU = -1;
-function measureFrame() {
-  const H = stage.clientHeight || innerHeight;
-  const rail = railOnScreen();
-  uiBottom = Math.max(rail + 0.25, ($('#rackUi').offsetTop - 14) / H);
-  walk.style.setProperty('--rail', rail.toFixed(4));
-  walk.style.setProperty('--gb', uiBottom.toFixed(4));
-  walk.style.setProperty('--tb', walk.offsetTop + 'px');   // lo que tapan el aviso y el header al cargar: los botones de abajo quedan a la vista
-  frameU = -1;
-  fitFrame(frameUi);
-}
-let frameUi = 0;
-function fitFrame(u) {
-  frameUi = u;
-  if (Math.abs(u - frameU) < 0.002) return;
-  frameU = u;
-  const rail = railOnScreen();
-  const atVideo = rail + VIDEO_SPAN;
-  frameFr = { rail, bottom: atVideo + (uiBottom - atVideo) * u };
-  rack?.refit?.();
-}
-new ResizeObserver(measureFrame).observe(stage);
-new ResizeObserver(measureFrame).observe($('#rackUi'));
-function setLive(on) {
-  if (on === live) return;
-  live = on;
-  walk.classList.toggle('live', on);
-  rackLayer.inert = !on;
-}
-function seekTo(t) { pending = t; if (!walkVideo.seeking) walkVideo.currentTime = t; }
-walkVideo.addEventListener('seeked', () => { if (Math.abs(walkVideo.currentTime - pending) > 0.01) walkVideo.currentTime = pending; });
-function easeVideo() {
-  if (vRaf) return;
-  const step = () => {
-    const d = vTarget - vCur;
-    vCur = Math.abs(d) < 0.004 ? vTarget : vCur + d * 0.2;
-    seekTo(vCur);
-    vRaf = vCur === vTarget ? 0 : requestAnimationFrame(step);
-  };
-  vRaf = requestAnimationFrame(step);
+  const top = Math.max(H * 0.45, $('#rackUi').offsetTop - 10);
+  const pad = Math.min(84, H * 0.09);
+  return { x: W * 0.03, y: pad, w: W * 0.94, h: Math.max(120, top - pad) };
 }
 function applyScroll() {
   walkP = walkProgress();
-  const v = clamp01(walkP / V_END);
-  const q = clamp01((walkP - Q0) / (Q1 - Q0));
-  const s = walk.style;
-  s.setProperty('--p', walkP.toFixed(4));
-  s.setProperty('--v', v.toFixed(4));
-  s.setProperty('--q', smooth(q / 0.35).toFixed(4));
-  rackShown = smooth(q / 0.35);
-  s.setProperty('--r', rackShown.toFixed(4));
-  const u = smooth((q - 0.35) / 0.4);
-  s.setProperty('--u', u.toFixed(4));
-  fitFrame(u);
+  walk.style.setProperty('--p', walkP.toFixed(4));
   walk.classList.toggle('past-copy', walkP > 0.26);
-  zones?.setWalk(v, walkP);
-  setLive(q > 0.35);
-  introQ = 1;   // sin deslizar: las prendas ya están en su lugar al final de la toma
-  rack?.intro?.(introQ);
-  rack?.hold?.(rackShown <= 0);  // mientras no se ve, el 3D no dibuja: el video queda con todo el procesador
-  if (videoReady) { vTarget = v * Math.max(0, walkVideo.duration - 0.04); easeVideo(); }
+  zones?.setWalk(0, walkP);
+  if (focusId) return;                       // un perchero tocado se queda con la cámara
+  if (shop) shop.setZoom(RACK_GEO.buzos.frame, uiArea(), reduceMotion ? (walkP > 0.02 ? 1 : 0) : smooth(walkP / LIVE));
+  setRack(walkP >= LIVE * 0.97 ? 'buzos' : null);
 }
 function onScroll() {
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(() => { applyScroll(); ticking = false; });
 }
-$('#walkBlur').src = ASSETS.railBlur;
 addEventListener('scroll', onScroll, { passive: true });
-if (!reduceMotion) {
-  walkVideo.addEventListener('loadeddata', () => { videoReady = true; walk.classList.add('has-video'); measureFrame(); applyScroll(); }, { once: true });
-  walkVideo.addEventListener('error', () => { videoReady = false; walk.classList.remove('has-video'); });
-  walkVideo.src = ASSETS.walkVideo;
-  walkVideo.load();
-  // iOS solo decodifica cuadros de un video que alguna vez arrancó.
-  walkVideo.play().then(() => walkVideo.pause()).catch(() => {});
-}
+new ResizeObserver(() => { if (focusId && shop) shop.setZoom(shop.rackRect(focusId), uiArea(), 1); else applyScroll(); }).observe(stage);
 $('#rackHint').textContent = matchMedia('(pointer: coarse)').matches
-  ? 'Deslizá para pasar, tocá para dar vuelta'
+  ? 'Deslizá para pasar, tocá la de adelante para verla'
   : 'Arrastrá para pasar las prendas';
 
 /* ---------- paneles laterales ---------- */
@@ -188,6 +119,7 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (openPanel) closeDrawer();
   else if (zones?.isOpen()) zones.close();
+  else if (focusId) unfocus();
 });
 $('#menuBtn').addEventListener('click', () => openDrawer($('#mnav')));
 $$('.mnav a').forEach((a) => a.addEventListener('click', () => closeDrawer()));
@@ -264,116 +196,147 @@ $('#suggest').addEventListener('click', (e) => { const b = e.target.closest('but
 $('#bagBtn').addEventListener('click', () => openDrawer($('#cart')));
 $('#checkout').addEventListener('click', () => toast(cart.length ? 'En la web final esto sigue al pago con Tiendanube' : 'Agregá una prenda primero'));
 
-/* ---------- panel de la prenda elegida en el perchero ---------- */
-let current = PRODUCTS[0];
+/* ---------- percheros: qué hay colgado en cada uno ---------- */
+const RACKS = {
+  buzos: { title: 'Buzos y camperas', zone: 'buzos', tabs: CATEGORIES },
+  camisas: { title: 'Camisas', zone: 'camisas' },
+  verano: { title: 'Trajes de baño y bermudas', zone: 'verano', tabs: [
+    { key: 'all', label: 'Todo', test: () => true },
+    { key: 'mallas', label: 'Trajes de baño', test: (p) => p.cat === 'mallas' },
+    { key: 'bermudas', label: 'Bermudas', test: (p) => p.cat === 'bermudas-y-shorts' },
+  ] },
+  pantalones: { title: 'Pantalones', zone: 'pantalones' },
+};
+// Prendas de cada perchero. Buzos: los recortes de frente y espalda. El resto: recortes de las fotos de la tienda.
+const RACK_ITEMS = {
+  buzos: PRODUCTS.map((p) => ({ ...p, kind: 'buzo' })),
+  camisas: [], verano: [], pantalones: [],
+};
+const GRP = { camisas: ['camisas', 'camisas', 'Manga corta'], pantalones: ['pantalones', 'pantalones', 'Rectos'], mallas: ['verano', 'mallas', 'Trajes de baño'], bermudas: ['verano', 'bermudas-y-shorts', 'Bermudas'] };
+for (const [grp, name, color, price, sizes, photo, x, y, w, h] of ATLAS) {
+  const [rack, cat, sub] = GRP[grp];
+  const sz = sortSizes(sizes.split(' ').filter(Boolean));
+  const { id, vi } = ensureItem({ cat, sub, name, price, color, photo, sizes: sz });
+  RACK_ITEMS[rack].push({ id: `${grp}-${x}-${y}`, itemId: id, vi, cat, name, color, price, sizes: sz,
+    atlas: { url: ASSETS.atlas, r: [x, y, w, h] }, h: grp === 'bermudas' ? 0.5 : undefined, neck: 0.1 });
+}
+let current = null;
 let pickSize = null;
+function sizeHtml(p) {
+  const std = p.kind === 'buzo';
+  const list = std ? SIZES : p.sizes;
+  if (!list.length) return '<span class="one">Talle único</span>';
+  return list.map((s) => {
+    const ok = !std || p.sizes.includes(s);
+    return `<button class="sz" role="radio" aria-checked="false" ${ok ? '' : 'disabled aria-disabled="true"'} data-s="${esc(s)}">${esc(s)}</button>`;
+  }).join('');
+}
 function showPick(p) {
-  current = p; pickSize = null;
+  current = p; pickSize = p.sizes.length ? null : 'Único';
   $('#pkName').textContent = p.name;
   $('#pkColor').textContent = p.color;
   $('#pkPrice').textContent = money(p.price);
   $('#pkTr').textContent = `${money(transfer(p.price))} con transferencia`;
-  $('#pkSizes').innerHTML = sizeButtons(p, null);
+  $('#pkSizes').innerHTML = sizeHtml(p);
+  $('#pkFlip').hidden = !p.back;
   $('#pkFlip').textContent = 'Ver espalda';
 }
 bindSizes($('#pkSizes'), (s) => { pickSize = s; });
-$('#pkAdd').addEventListener('click', () => (pickSize ? addGarment(current, pickSize) : askForSize($('#pkSizes'))));
-$('#pkFlip').addEventListener('click', () => {
-  if (rack) { const back = rack.flip(); $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); }
-  else openDetail(current.id, 'back');
-});
-$('#pkMore').addEventListener('click', () => openDetail(current.id));
+function addCurrent(size) {
+  if (current.kind === 'buzo') addGarment(current, size);
+  else addItem(itemById(current.itemId), current.vi, size);
+}
+$('#pkAdd').addEventListener('click', () => (pickSize ? addCurrent(pickSize) : askForSize($('#pkSizes'))));
+$('#pkFlip').addEventListener('click', () => { if (shop) { const back = shop.flip(); $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); } });
+function openCurrent() { if (!current) return; if (current.kind === 'buzo') openDetail(current.id); else openItem(current.itemId, current.vi); }
+$('#pkMore').addEventListener('click', openCurrent);
 
-/* ---------- filtros del perchero ---------- */
-let filter = CATEGORIES[0];
-$('#tabs').innerHTML = CATEGORIES.map((c, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-k="${c.key}">${c.label} <small>${PRODUCTS.filter(c.test).length}</small></button>`).join('');
+let filter = null;
+// Muestra los controles del perchero activo (o los esconde con id null).
+function setRack(id) {
+  if (id === rackId) return;
+  rackId = id;
+  shop?.activate(id);
+  walk.classList.toggle('racking', !!id);
+  $('#rackUi').inert = !id;
+  if (!id) return;
+  const r = RACKS[id];
+  $('#rackTitle').textContent = r.title;
+  filter = r.tabs ? r.tabs[0] : null;
+  $('#tabs').hidden = !r.tabs;
+  $('#tabs').innerHTML = r.tabs ? r.tabs.map((c, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-k="${c.key}">${c.label} <small>${RACK_ITEMS[id].filter(c.test).length}</small></button>`).join('') : '';
+  const n = ZONES.find((z) => z.id === r.zone).cats.reduce((a, c) => a + itemsOf(c).length, 0);
+  $('#rackAll').textContent = `Ver todo (${n})`;
+  $('#rackAll').dataset.zoneOpen = r.zone;
+  hintGone = false; $('#rackHint').classList.remove('gone');
+}
 $('#tabs').addEventListener('click', (e) => {
   const b = e.target.closest('.tab');
-  if (!b) return;
+  if (!b || !rackId) return;
   $$('.tab', $('#tabs')).forEach((x) => x.setAttribute('aria-selected', x === b));
-  filter = CATEGORIES.find((c) => c.key === b.dataset.k);
-  if (rack) rack.setFilter(filter.test); else if (fallbackOn) renderFallback();
+  filter = RACKS[rackId].tabs.find((c) => c.key === b.dataset.k);
+  shop?.setFilter(filter.test);
 });
-
-/* ---------- perchero: 3D, y si no se puede, fila 2D ---------- */
-let rack3dModule = null;
-let fallbackOn = false;
 let hintGone = false;
 function hideHint() { if (hintGone) return; hintGone = true; $('#rackHint').classList.add('gone'); }
-function setLoading(text, ratio) {
-  $('#rackMsgTxt').textContent = text;
-  $('#rackBar').style.width = `${Math.round(ratio * 100)}%`;
-}
-function hideLoading() { $('#rackMsg').classList.add('gone'); }
 
-function renderFallback() {
-  fallbackOn = true;
-  hideLoading();
-  $$('.rarrow').forEach((b) => (b.hidden = false));
-  $('#rackHint').textContent = 'Deslizá las prendas';
-  const list = PRODUCTS.filter(filter.test);
-  const fb = $('#fallback');
-  fb.classList.add('on');
-  fb.innerHTML = list.map((p, i) => `<button class="fb-item${i === 0 ? ' on' : ''}" data-id="${p.id}" aria-label="${esc(p.name)} ${esc(p.color)}"><img src="${p.front}" alt="" loading="lazy" onerror="this.closest('.fb-item').remove()"><span>${esc(p.name)}</span></button>`).join('');
-  showPick(list[0]);
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting && en.intersectionRatio > 0.6) {
-        $$('.fb-item', fb).forEach((x) => x.classList.toggle('on', x === en.target));
-        showPick(byId(en.target.dataset.id));
-      }
-    });
-  }, { root: fb, threshold: [0.6] });
-  $$('.fb-item', fb).forEach((x) => io.observe(x));
+// Tocar un perchero (o su botón): la cámara se acerca a ese perchero de la misma foto.
+async function focusRack(id) {
+  if (!shop) { zones.open(id); return; }
+  if (id === 'buzos') { $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  if (focusId === id) return;
+  if (zones.isOpen()) zones.close(true);
+  if (walkP > 0.02) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); }
+  focusId = id; zoneLocked = true; syncLock();
+  walk.classList.add('focusing');
+  setRack(null);
+  await shop.animateZoom(shop.rackRect(id), uiArea(), 1, reduceMotion ? 0 : 1150);
+  if (focusId === id) { setRack(id); history.replaceState(null, '', `#zona-${id}`); }
 }
-$('#fallback').addEventListener('click', (e) => { const b = e.target.closest('.fb-item'); if (b) openDetail(b.dataset.id); });
-function fallbackStep(d) {
-  const fb = $('#fallback');
-  fb.scrollBy({ left: d * (fb.querySelector('.fb-item')?.offsetWidth || 260), behavior: reduceMotion ? 'auto' : 'smooth' });
+async function unfocus() {
+  if (!focusId) return;
+  setRack(null);
+  await shop.animateZoom(null, null, 0, reduceMotion ? 0 : 950);
+  focusId = null; zoneLocked = false; syncLock();
+  walk.classList.remove('focusing');
+  if (location.hash.startsWith('#zona-')) history.replaceState(null, '', location.pathname + location.search);
+  applyScroll();
 }
+$('#rackBack').addEventListener('click', () => {
+  if (focusId) unfocus();
+  else scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+$('#prev').addEventListener('click', () => { shop?.prev(); hideHint(); });
+$('#next').addEventListener('click', () => { shop?.next(); hideHint(); });
+addEventListener('keydown', (e) => {
+  if (!rackId || openPanel || zones?.isOpen()) return;
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight') { shop?.next(); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { shop?.prev(); e.preventDefault(); }
+});
 
-async function start3D() {
-  setLoading('Preparando el perchero…', 0.05);
-  let r = null;
-  const giveUp = setTimeout(() => { if (!r?.ready) { r?.dispose(); r = null; rack = null; renderFallback(); } }, 15000);
+// Arranque de la escena 3D: three.js se carga apenas abre la página; mientras tanto se ve la foto.
+async function startShop() {
   try {
-    rack3dModule = await import('./rack3d.js');
-    if (!rack3dModule.webglAvailable()) throw new Error('webgl');
-    if (fallbackOn) return;
-    r = rack3dModule.createRack($('#rack'), PRODUCTS, {
-      frame: () => frameFr,
-      onSelect: (p) => showPick(p),
-      onProgress: (n, total) => setLoading(`Colgando las prendas… ${n} de ${total}`, n / total),
-      onReady: () => { r.ready = true; clearTimeout(giveUp); hideLoading(); },
-      onFail: () => { clearTimeout(giveUp); r?.dispose(); r = null; rack = null; renderFallback(); },
+    store3d = await import('./store3d.js');
+    if (!store3d.webglAvailable()) throw new Error('webgl');
+    const racks = {};
+    for (const [id, geo] of Object.entries(RACK_GEO)) racks[id] = { ...geo, items: RACK_ITEMS[id], start: id === 'buzos' || id === 'camisas' ? 0 : Math.floor(RACK_ITEMS[id].length / 2) };
+    shop = store3d.createStore($('#store'), {
+      background: ASSETS.localClean,
+      racks,
+      onReady: () => { walk.classList.add('store-on'); applyScroll(); },
+      onSelect: (id, p) => { if (id === rackId) showPick(p); },
+      onFlip: (back, p) => { if (back === null) openItem(p.itemId, p.vi); else { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); } },
       onInteract: hideHint,
-      onFlip: (back) => { $('#pkFlip').textContent = back ? 'Ver frente' : 'Ver espalda'; hideHint(); },
     });
-    rack = r;
-    rack.hold(rackShown <= 0);
-    rack.intro(introQ);
-    if (filter !== CATEGORIES[0] && rack) rack.setFilter(filter.test);
+    zones.setPanHook((x) => shop.setPan(x));
+    applyScroll();
   } catch (err) {
-    clearTimeout(giveUp);
-    console.warn('Perchero 3D no disponible, uso la versión 2D:', err);
-    renderFallback();
+    console.warn('Local 3D no disponible, queda la foto:', err);
+    shop = null;
   }
 }
-// El 3D se carga después del video: al primer scroll o a los 2,5 s, lo que pase antes.
-let started3D = false;
-function kickoff3D() { if (started3D) return; started3D = true; removeEventListener('scroll', kickoff3D); start3D(); }
-if (reduceMotion) kickoff3D();
-else { addEventListener('scroll', kickoff3D, { passive: true }); setTimeout(kickoff3D, 2500); }
-
-$('#prev').addEventListener('click', () => { rack ? rack.prev() : fallbackStep(-1); hideHint(); });
-$('#next').addEventListener('click', () => { rack ? rack.next() : fallbackStep(1); hideHint(); });
-$('#rack').addEventListener('keydown', (e) => {
-  if (!rack) return;
-  if (e.key === 'ArrowRight') { rack.next(); e.preventDefault(); }
-  if (e.key === 'ArrowLeft') { rack.prev(); e.preventDefault(); }
-  if (e.key === 'Enter') openDetail(current.id);
-  if (e.key === ' ') { $('#pkFlip').click(); e.preventDefault(); }
-});
 
 /* ---------- detalle de prenda (con link propio: #prenda-id) ---------- */
 let detail = null;
@@ -405,8 +368,8 @@ function openDetail(id, view = 'front') {
   $('#combo').innerHTML = PANTS.map((c) => `<div class="cc"><img src="${c.img}" alt="" loading="lazy"><b>${c.name}</b><span class="price">${money(c.price)}</span><button data-p="${c.id}">Sumar</button></div>`).join('');
   openDrawer($('#pd'));
   history.replaceState(null, '', `#prenda-${p.id}`);
-  if (!viewer && rack3dModule && rack && rack3dModule.webglAvailable()) {
-    try { $('#pd3d').innerHTML = ''; viewer = rack3dModule.createViewer($('#pd3d')); } catch { viewer = null; }
+  if (!viewer && shop) {
+    import('./rack3d.js').then((m) => { if (viewer || detail !== p) return; try { $('#pd3d').innerHTML = ''; viewer = m.createViewer($('#pd3d')); viewer.show(p); setView('front'); } catch { viewer = null; } });
   }
   if (viewer) viewer.show(p);
   else $('#pd3d').innerHTML = `<img src="${p.front}" alt="${esc(p.name)}" style="position:absolute;inset:8%;width:84%;height:84%;object-fit:contain">`;
@@ -415,7 +378,7 @@ function openDetail(id, view = 'front') {
 function clearHash() { if (location.hash.startsWith('#prenda-')) history.replaceState(null, '', location.pathname + location.search); }
 function openFromHash() {
   const z = location.hash.match(/^#zona-([\w-]+)$/);
-  if (z) { zones.open(z[1]); return; }
+  if (z) { if (RACKS[z[1]]) focusRack(z[1]); else zones.open(z[1]); return; }
   const m = location.hash.match(/^#prenda-([\w-]+)$/);
   if (!m) return;
   if (byId(m[1])) openDetail(m[1]);
@@ -446,7 +409,7 @@ $('#pdShare').addEventListener('click', async () => {
   const url = `${location.origin}${location.pathname}#prenda-${detail.id}`;
   try { await navigator.clipboard.writeText(url); toast('Link copiado'); } catch { toast(url); }
 });
-$$('[data-guide]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openDetail(current.id); $('#guide').hidden = false; }));
+$$('[data-guide]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openDetail(current?.kind === 'buzo' ? current.id : PRODUCTS[0].id); $('#guide').hidden = false; }));
 
 /* ---------- detalle de un producto del catálogo (foto de la tienda, colores, talles) ---------- */
 let pdItem = null, pdVi = 0, pdItemSize = null;
@@ -503,12 +466,20 @@ function addItem(p, vi, size) {
 /* ---------- zonas del local ---------- */
 zones = createZones({
   walk, stage, reduceMotion,
-  onWalk: () => $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }),
+  onRack: (id) => focusRack(id),
   onProduct: (id, vi) => openItem(id, vi),
-  onLock: (on) => { zoneLocked = on; syncLock(); },
+  onLock: (on) => { zoneLocked = on || !!focusId; syncLock(); },
+  // La zona se abre sobre la misma foto: la cámara se acerca al mueble y el panel entra al costado.
+  onZoom: (rect, area) => shop ? shop.animateZoom(rect, area, 1, reduceMotion ? 0 : 1000) : Promise.resolve(),
+  onUnzoom: () => {
+    if (!shop) return Promise.resolve();
+    if (focusId) return shop.animateZoom(shop.rackRect(focusId), uiArea(), 1, reduceMotion ? 0 : 800);
+    if (walkP > 0.02) { applyScroll(); return Promise.resolve(); }
+    return shop.animateZoom(null, null, 0, reduceMotion ? 0 : 900);
+  },
+  beforeOpen: () => { if (walkP > 0.02 && !focusId) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); } },
+  hasStage: () => !!shop,
 });
-$('#rackAll').textContent = `Ver los ${itemsOf('buzos').length}`;
-$('#rackAll').setAttribute('aria-label', `Ver los ${itemsOf('buzos').length} buzos y camperas`);
 
 /* ---------- grilla con búsqueda, categorías y orden (catálogo real) ---------- */
 const SORTS = {
@@ -566,9 +537,16 @@ document.addEventListener('click', (e) => {
   const it = e.target.closest('[data-item]:not(.qs)');
   if (it && !e.target.closest('.qs')) { openItem(it.dataset.item); return; }
   const z = e.target.closest('[data-zone-open]');
-  if (z) { e.preventDefault(); closeDrawer(); zones.open(z.dataset.zoneOpen); return; }
+  if (z) {
+    e.preventDefault(); closeDrawer();
+    const id = z.dataset.zoneOpen;
+    // Desde el menú, un perchero se abre acercándose a él; desde "Ver todo" se abre la lista.
+    if (RACKS[id] && !z.closest('#rackUi')) focusRack(id);
+    else zones.open(id);
+    return;
+  }
   const w = e.target.closest('[data-walk]');
-  if (w) { e.preventDefault(); closeDrawer(); if (zones.isOpen()) zones.close(); $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  if (w) { e.preventDefault(); closeDrawer(); if (zones.isOpen()) zones.close(); if (focusId) unfocus(); $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
   const lk = e.target.closest('[data-look]');
   if (lk) zones.open('outfits', { look: lk.dataset.look });
 });
@@ -580,9 +558,9 @@ $('#crewNext').addEventListener('click', () => crew.scrollBy({ left: crew.client
 $('#crewPrev').addEventListener('click', () => crew.scrollBy({ left: -crew.clientWidth * 0.8, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
 /* ---------- inicio ---------- */
-measureFrame();
 applyScroll();
-showPick(PRODUCTS[0]);
+showPick(RACK_ITEMS.buzos[0]);
+startShop();
 renderGrid();
 drawCart();
 openFromHash();

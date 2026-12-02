@@ -10,6 +10,10 @@ export const ASSETS = {
   // mesa de pantalones en el medio, vitrina de accesorios en el mostrador, camisas y sweaters a la derecha.
   local: CDN + '992d80b6-ba3d-4e24-b1c0-00a41c356806.webp',
   localAspect: 2688 / 1520,
+  // La misma foto con los caños vacíos: ahí se cuelgan las prendas en 3D (se vaciaron con un programa gratis, sin créditos).
+  localClean: CDN + 'c99bcb8e-18ad-4526-a40f-9e8c510325e8.webp',
+  // Hoja con las prendas recortadas de las fotos de la tienda (camisas, pantalones, trajes de baño y bermudas).
+  atlas: CDN + '6a5079ba-4133-4260-a083-bc2b28092279.webp',
   campaign: CDN + 'f94af7b0-a6b4-4040-be31-0f7e89555440.webp',
   campaignMobile: CDN + '145f2000-94b5-4bb7-8d83-7143a80fe962.webp',
   // Toma continua (IA): la cámara se arrima al perchero de la izquierda y termina con las prendas listas para pasar.
@@ -101,23 +105,23 @@ export const PANTS = [
    span: qué parte del ancho de la foto ocupa el mueble al acercarse.
    kind: cómo se muestra lo que hay adentro (vitrina, mesa con pilas, perchero con perchas, pared de outfits). */
 export const ZONES = [
-  { id: 'buzos', label: 'Buzos y camperas', short: 'Buzos', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true,
+  { id: 'buzos', label: 'Buzos y camperas', short: 'Buzos', x: 0.12, y: 0.45, span: 0.3, kind: 'perchero', cats: ['buzos'], walk: true, rack: true,
     title: 'Buzos y camperas', lead: 'Lo que está colgado en el perchero y todo lo demás de la temporada.' },
-  { id: 'remeras', label: 'Remeras', x: 0.14, y: 0.705, span: 0.3, kind: 'mesa', cats: ['remeras'],
+  { id: 'remeras', label: 'Remeras', x: 0.14, y: 0.705, span: 0.3, kind: 'mesa', cats: ['remeras'], frame: { x: 0, y: 960, w: 860, h: 560 },
     title: 'Remeras', lead: 'Oversize, boxy, overcrop, skinny, musculosas y chombas.' },
-  { id: 'verano', label: 'Trajes de baño y bermudas', short: 'Verano', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'],
+  { id: 'verano', label: 'Trajes de baño y bermudas', short: 'Verano', x: 0.335, y: 0.5, span: 0.2, kind: 'perchero', cats: ['mallas', 'bermudas-y-shorts'], rack: true,
     title: 'Verano', lead: 'Trajes de baño, bermudas y jorts.' },
-  { id: 'accesorios', label: 'Accesorios', x: 0.64, y: 0.5, span: 0.22, kind: 'vitrina', cats: ['accesorios'],
+  { id: 'accesorios', label: 'Accesorios', x: 0.64, y: 0.5, span: 0.22, kind: 'vitrina', cats: ['accesorios'], frame: { x: 1450, y: 600, w: 560, h: 300 },
     title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
-  { id: 'pantalones', label: 'Pantalones', x: 0.62, y: 0.68, span: 0.32, kind: 'mesa', cats: ['pantalones'],
+  { id: 'pantalones', label: 'Pantalones', x: 0.49, y: 0.53, span: 0.25, kind: 'perchero', cats: ['pantalones'], rack: true,
     title: 'Pantalones', lead: 'Baggys, rectos, mom, cargo, joggings y jardineras.' },
-  { id: 'outfits', label: 'Outfits', x: 0.672, y: 0.29, span: 0.2, kind: 'outfits',
+  { id: 'outfits', label: 'Outfits', x: 0.672, y: 0.29, span: 0.2, kind: 'outfits', frame: { x: 1540, y: 300, w: 540, h: 330 },
     title: 'Outfits', lead: 'Looks armados por la crew. Tocá una prenda para verla.' },
-  { id: 'gorras', label: 'Gorras', x: 0.885, y: 0.255, span: 0.16, kind: 'vitrina', cats: ['accesorios'], tab: 'Gorras y gorros', alias: 'accesorios',
+  { id: 'gorras', label: 'Gorras', x: 0.885, y: 0.255, span: 0.16, kind: 'vitrina', cats: ['accesorios'], tab: 'Gorras y gorros', alias: 'accesorios', frame: { x: 2240, y: 290, w: 448, h: 250 },
     title: 'Accesorios', lead: 'Gorras, pilusos, cintos, lentes, billeteras, bags, abanicos y más.' },
-  { id: 'camisas', label: 'Camisas', x: 0.872, y: 0.47, span: 0.22, kind: 'perchero', cats: ['camisas'],
+  { id: 'camisas', label: 'Camisas', x: 0.872, y: 0.47, span: 0.22, kind: 'perchero', cats: ['camisas'], rack: true,
     title: 'Camisas', lead: 'Manga corta y manga larga, lino, cuadros y estampadas.' },
-  { id: 'sweaters', label: 'Sweaters y chalecos', short: 'Sweaters', x: 0.91, y: 0.755, span: 0.2, kind: 'mesa', cats: ['chalecos'],
+  { id: 'sweaters', label: 'Sweaters y chalecos', short: 'Sweaters', x: 0.91, y: 0.755, span: 0.2, kind: 'mesa', cats: ['chalecos'], frame: { x: 2160, y: 860, w: 528, h: 660 },
     title: 'Sweaters y chalecos', lead: 'Tejidos, crochet y cuero.' },
 ];
 
@@ -125,4 +129,46 @@ export const CATEGORIES = [
   { key: 'all', label: 'Todo', test: () => true },
   { key: 'buzo', label: 'Buzos', test: (p) => p.cat === 'buzo' },
   { key: 'campera', label: 'Camperas', test: (p) => p.cat === 'campera' },
+];
+
+/* Percheros 3D sobre la foto. A y B: los extremos del caño en la foto [u, v en píxeles, metros hasta la cámara].
+   wall: caño contra la pared, las prendas de frente (se pasan corriendo la de adelante).
+   free: perchero de pie, las prendas de costado (la elegida gira y queda de frente).
+   frame: qué parte de la foto se ve al acercarse. h: largo de las prendas en metros. */
+export const RACK_GEO = {
+  buzos: { type: 'wall', A: [60, 356, 2.3], B: [720, 512, 3.45], t0: 0.13, step: 0.12, out: 0.55, face: 0.7, h: 0.7, hanger: 'top',
+    frame: { x: 0, y: 280, w: 1000, h: 800 } },
+  camisas: { type: 'wall', A: [2650, 410, 2.75], B: [2190, 492, 3.85], t0: 0.12, step: 0.12, out: 0.5, face: 0.7, h: 0.6, hanger: 'top',
+    frame: { x: 1940, y: 340, w: 748, h: 640 } },
+  verano: { type: 'free', A: [752, 598, 4.3], B: [1030, 650, 4.0], sp1: 0.22, sp2: 0.045, ang: 1.12, h: 0.42, hanger: 'clip',
+    frame: { x: 640, y: 520, w: 520, h: 440 } },
+  pantalones: { type: 'free', A: [1120, 740, 3.3], B: [1520, 740, 3.3], sp1: 0.22, sp2: 0.05, ang: 1.12, h: 0.75, hanger: 'clip', stand: 0.91,
+    frame: { x: 1020, y: 600, w: 620, h: 700 } },
+};
+// Prendas recortadas de la hoja: [grupo, nombre, color, precio, talles, foto de la tienda, x, y, ancho, alto en la hoja]
+export const ATLAS = [
+  ["camisas", "Camisa Grunge", "Amarillo", 55900, "L XL XXL M", "camisa-gingham-amarilla-con-logo-pennykt-a66c6b29f5dde014e217960743840125", 12, 12, 579, 600],
+  ["camisas", "Camisa Grunge", "Azul", 55900, "L XL XXL M", "camisa-de-cuadros-con-logo-rojo-2b851f65854b25770717960733766201", 603, 12, 586, 600],
+  ["camisas", "Camisa Grunge", "Blanco", 55900, "L XL XXL M", "camisa-a-cuadros-roja-y-azul-ce9974484bb2aa26fc17960738138371", 1201, 12, 584, 600],
+  ["camisas", "Camisa Grunge", "Celeste", 55900, "L XL XXL M", "camisa-azul-a-cuadros-con-bordado-rojo-802d15d9f42edeec3d17960744707661", 1797, 12, 579, 600],
+  ["camisas", "Camisa Grunge", "Marrón", 55900, "L XL XXL M", "camisa-de-cuadros-pennyket-0cd2ee1bf55c72f8e217960736027801", 2388, 12, 579, 600],
+  ["camisas", "Camisa Grunge", "Rojo", 55900, "L XL XXL M", "camisa-a-cuadros-con-bordado-rojo-fd49e47b7ff92cc00c17960727735163", 2979, 12, 585, 600],
+  ["camisas", "Camisa Grunge", "Verde", 55900, "L XL XXL M", "camisa-a-cuadros-verde-y-gris-6d9d09a17106e49f2f17960742040674", 12, 624, 583, 600],
+  ["pantalones", "Pantalón Milano", "Gris", 65900, "M S L XL XXL", "4dc59a90-69a3-4398-a634-726f7e8aceae-17427e051df5e4c9c317933728603432", 607, 624, 410, 600],
+  ["pantalones", "Pantalón Milano", "Marrón", 65900, "M S L XL XXL", "duet-marron-9e76178bfcca5dc58317933726170011", 1029, 624, 411, 600],
+  ["pantalones", "Pantalón Milano", "Negro", 65900, "M S L XL XXL", "sastrero-duet-7675ed945ad408952417933720990543", 1452, 624, 407, 600],
+  ["pantalones", "Pantalon Loose", "Negro", 60000, "L XL", "pantalones-grises-con-cintura-fruncida-f18453d3153d0439f517950162178873", 1871, 624, 438, 600],
+  ["pantalones", "Pantalon Shelby", "Negro", 92800, "44 46 48 50", "image-56-31c4f05fb8eadefe7f17962201793164", 2321, 624, 416, 600],
+  ["pantalones", "Jogging Hanz", "Negro", 74600, "S", "image-688ee67704912e5e6f17951001273192", 2749, 624, 328, 600],
+  ["mallas", "Malla Moca", "Marrón", 49900, "S M L XL XXL", "moca-e8af062e147f588a0d17921677046473", 3089, 624, 600, 560],
+  ["mallas", "Malla Nox", "Negro", 49900, "S M L XXL XXXL", "nox-7901db1ab0d11e292917922493083125", 12, 1236, 600, 527],
+  ["mallas", "Malla Summer", "Gris", 37700, "S M", "whatsapp-image-2026-11-19-at-11-39-51-am-1-e51746e71cb08a4cb617950993605563", 624, 1236, 600, 483],
+  ["mallas", "Malla Summer", "Azul", 37700, "S M", "whatsapp-image-2026-11-19-at-11-43-07-am-1-19a9a8f37b47273c8317950994422624", 1236, 1236, 600, 495],
+  ["mallas", "Malla Black to Black", "Negro", 73500, "S M XXL", "3a24059b-7f4c-cf83-1abc-9ac1133e3f81-d8a43aca20eab627e717925143546402", 1848, 1236, 600, 447],
+  ["mallas", "Malla Submarine", "Amarillo", 73500, "S M L XL XXL", "3a24059b-76b1-955d-ef6a-7d399395bd4e-a6013f683c8d71928617926902740961", 2460, 1236, 600, 460],
+  ["mallas", "Malla Tyler", "Negro", 73500, "S M L XL XXL", "tyler-ca965e20f3c3c2704b17924288907464", 3072, 1236, 600, 538],
+  ["mallas", "Malla Cornel", "Negro", 73500, "S M XXL", "3a24059b-2812-4d16-eca5-ffdb7d21e9c1-1cb9d0af706cb8cc4717926890394617", 12, 1786, 600, 520],
+  ["bermudas", "Bermuda Windy", "Negro", 110900, "S M L XL", "whatsapp-image-2026-11-19-at-11-22-23-am-c5ab34d88f8f066b8117950982029468", 624, 1786, 600, 581],
+  ["bermudas", "Bermuda Windy", "Verde", 110900, "S M L XL", "whatsapp-image-2026-11-19-at-11-18-00-am-1-558d6141a93c17ca0217950980249568", 1236, 1786, 600, 590],
+  ["bermudas", "Jort Russell", "Celeste", 91000, "40", "whatsapp-image-2026-11-19-at-11-29-04-am-9ae1916cb1608fa22317950986446953", 1848, 1786, 600, 600],
 ];
