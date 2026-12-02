@@ -29,7 +29,7 @@
     <div>
       <button class="ico menu-btn" id="menuBtn" aria-label="Abrir menú"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <nav class="nav" aria-label="Principal">
-        <a href="#perchero" data-walk>Buzos</a>
+        <a href="#zona-buzos" data-zone-open="buzos">Buzos</a>
         <a href="#zona-remeras" data-zone-open="remeras">Remeras</a>
         <a href="#zona-pantalones" data-zone-open="pantalones">Pantalones</a>
         <a href="#zona-accesorios" data-zone-open="accesorios">Accesorios</a>
@@ -68,7 +68,7 @@
     </div>
     <p class="pan-hint" aria-hidden="true">Deslizá de costado para recorrer el local</p>
     <div class="zone-chips" id="zoneChips" aria-label="Ir a una sección del local"></div>
-    <a class="scroll-cue" href="#perchero" data-walk>Bajá al perchero <svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
+    <a class="scroll-cue" href="#coleccion" data-walk>Seguí bajando <svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></a>
     <p class="walk-note">Foto del local hecha con IA, prendas y precios de la tienda. En la web final van fotos del local.</p>
 
     <button class="rarrow l" id="prev" aria-label="Prenda anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -97,7 +97,7 @@
   </div>
 </section>
 
-<section class="campaign" aria-label="Colección invierno">
+<section class="campaign" id="coleccion" aria-label="Colección invierno">
   <picture>
     <source media="(max-width:700px)" srcset="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/145f2000-94b5-4bb7-8d83-7143a80fe962.webp">
     <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3KNFxFLTfx99H9YLuUnw1s6yYTc/f94af7b0-a6b4-4040-be31-0f7e89555440.webp" alt="Skater con el Buzo Astro Hood de espaldas en una calle arbolada de Mendoza, con la cordillera al fondo" loading="lazy">
@@ -149,7 +149,7 @@
   <div class="wrap">
     <div class="f-grid">
       <div><p class="f-brand">PENNY SKT</p><p style="margin-top:10px;max-width:32ch">Diseños propios, hechos para usarse. Mendoza, desde 2021.</p></div>
-      <div><h4>Tienda</h4><ul><li><a href="#perchero" data-walk>Buzos y camperas</a></li><li><a href="#zona-remeras" data-zone-open="remeras">Remeras</a></li><li><a href="#zona-pantalones" data-zone-open="pantalones">Pantalones</a></li><li><a href="#zona-verano" data-zone-open="verano">Trajes de baño</a></li><li><a href="#zona-accesorios" data-zone-open="accesorios">Accesorios</a></li></ul></div>
+      <div><h4>Tienda</h4><ul><li><a href="#zona-buzos" data-zone-open="buzos">Buzos y camperas</a></li><li><a href="#zona-remeras" data-zone-open="remeras">Remeras</a></li><li><a href="#zona-pantalones" data-zone-open="pantalones">Pantalones</a></li><li><a href="#zona-verano" data-zone-open="verano">Trajes de baño</a></li><li><a href="#zona-accesorios" data-zone-open="accesorios">Accesorios</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#" data-guide>Guía de talles</a></li><li><a href="#locales">Envíos y pagos</a></li><li><a href="#locales">Cambios y devoluciones</a></li></ul></div>
       <div><h4>Seguinos</h4><ul><li><a href="#">Instagram</a></li><li><a href="#">TikTok</a></li></ul></div>
     </div>
@@ -213,7 +213,7 @@
 
 <aside class="drawer left" id="mnav" role="dialog" aria-modal="true" aria-label="Menú" aria-hidden="true">
   <div class="d-head"><h2>Menú</h2><button class="ico" data-close aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <nav class="mnav"><a href="#perchero" data-walk>Buzos y camperas</a><a href="#zona-remeras" data-zone-open="remeras">Remeras</a><a href="#zona-pantalones" data-zone-open="pantalones">Pantalones</a><a href="#zona-verano" data-zone-open="verano">Trajes de baño y bermudas</a><a href="#zona-camisas" data-zone-open="camisas">Camisas</a><a href="#zona-sweaters" data-zone-open="sweaters">Sweaters y chalecos</a><a href="#zona-accesorios" data-zone-open="accesorios">Accesorios</a><a href="#zona-outfits" data-zone-open="outfits">Outfits</a><a href="#tienda">Toda la colección</a><a href="#locales">Locales, envíos y pagos</a></nav>
+  <nav class="mnav"><a href="#zona-buzos" data-zone-open="buzos">Buzos y camperas</a><a href="#zona-remeras" data-zone-open="remeras">Remeras</a><a href="#zona-pantalones" data-zone-open="pantalones">Pantalones</a><a href="#zona-verano" data-zone-open="verano">Trajes de baño y bermudas</a><a href="#zona-camisas" data-zone-open="camisas">Camisas</a><a href="#zona-sweaters" data-zone-open="sweaters">Sweaters y chalecos</a><a href="#zona-accesorios" data-zone-open="accesorios">Accesorios</a><a href="#zona-outfits" data-zone-open="outfits">Outfits</a><a href="#tienda">Toda la colección</a><a href="#locales">Locales, envíos y pagos</a></nav>
 </aside>
 
 <div class="toast" id="toast" role="status"></div>

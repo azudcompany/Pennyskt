@@ -46,7 +46,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* entrada al local y perchero: una sola escena fija mientras se baja.
    --v avance del video, --q desenfoque del fondo, --r aparición del perchero, --u aparición de los controles.
    --rail y --gb: alto del caño y del borde inferior de las prendas, como fracción de la pantalla (los calcula app.js). */
-.walk{height:300vh;position:relative;background:var(--asfalto);--p:0}
+.walk{height:100vh;height:100svh;position:relative;background:var(--asfalto);--p:0}
 .walk-anchor{position:absolute;left:0;bottom:0;width:1px;height:100vh;height:100svh;pointer-events:none}
 .walk-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;color:#fff}
 .walk-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:opacity .6s}

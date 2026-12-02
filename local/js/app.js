@@ -41,7 +41,7 @@ if (!reduceMotion) {
 
 /* ---------- el local ----------
    La foto del local con los caños vacíos y las prendas en 3D colgadas ahí desde que abre la página (js/store3d.js).
-   Bajar acerca la cámara al perchero de buzos; tocar otro perchero la acerca a ese. Llegando, se abre la escena
+   Bajar sigue de largo a la colección. Tocar un perchero acerca la cámara a ese mueble y, llegando, se abre la escena
    aparte de ese perchero (js/rack3d.js), con su fondo: ahí se pasan las prendas, se dan vuelta y se elige talle.
    Si el navegador no tiene 3D, queda la foto y los percheros se abren como lista. */
 let shop = null;        // escena 3D del local
@@ -49,14 +49,13 @@ let viewer = null;      // visor 3D del detalle
 let store3d = null;     // módulo de la escena (también trae el visor)
 const walk = $('#walk');
 const stage = $('#stage');
-const LIVE = 0.55;      // desde acá del recorrido el perchero de buzos ya se usa
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 let walkP = 0, ticking = false, rackId = null, focusId = null;
 let rack = null, rackLoading = null, rackFailed = false, holdT = 0;   // escena aparte de los percheros
+// Cuánto de la foto del local ya quedó arriba, fuera de la pantalla (0 a 1).
 function walkProgress() {
   const r = walk.getBoundingClientRect();
-  return clamp01(-r.top / (walk.offsetHeight - innerHeight));
+  return clamp01(-r.top / Math.max(1, r.height));
 }
 // Lugar libre de la escena arriba del panel de la prenda: ahí tiene que entrar el perchero al acercarse.
 // Arriba se descuenta lo que tapa el header; abajo, el panel (que sube si la escena se sale de la pantalla).
@@ -74,15 +73,15 @@ function setLift() {
   const lift = Math.max(0, stage.getBoundingClientRect().bottom - innerHeight);
   walk.style.setProperty('--lift', lift + 'px');
 }
+// Bajar ya no acerca la cámara ni abre nada: la página sigue de largo. Los percheros se abren solo con sus botones.
 function applyScroll() {
   walkP = walkProgress();
   setLift();
-  walk.style.setProperty('--p', walkP.toFixed(4));
-  walk.classList.toggle('past-copy', walkP > 0.26);
-  zones?.setWalk(0, walkP);
-  if (focusId || zones?.isOpen()) return;    // un perchero o mueble abierto se queda con la cámara
-  if (shop) shop.setZoom(RACK_GEO.buzos.frame, uiArea(), reduceMotion ? (walkP > 0.02 ? 1 : 0) : smooth(walkP / LIVE));
-  setRack(walkP >= LIVE * 0.97 ? 'buzos' : null);
+}
+// El local entero, sin acercar (salvo que haya un perchero o un mueble abierto).
+function resetView() {
+  if (!shop || focusId || zones?.isOpen()) return;
+  shop.setZoom(RACK_GEO.buzos.frame, uiArea(), 0);
 }
 function onScroll() {
   if (ticking) return;
@@ -91,7 +90,7 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 // Al trabar el scroll desaparece la barra y la escena cambia de ancho: se reacomoda sin cortar el acercamiento.
-new ResizeObserver(() => { if (focusId && shop) shop.setArea(uiArea()); else applyScroll(); rack?.refit(); }).observe(stage);
+new ResizeObserver(() => { applyScroll(); if (focusId && shop) shop.setArea(uiArea()); else resetView(); rack?.refit(); }).observe(stage);
 const COARSE = matchMedia('(pointer: coarse)').matches;
 
 /* ---------- paneles laterales ---------- */
@@ -341,10 +340,9 @@ function hideHint() { if (hintGone) return; hintGone = true; $('#rackHint').clas
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function focusRack(id) {
   if (!shop || rackFailed) { zones.open(id); return; }
-  if (id === 'buzos') { $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
   if (focusId === id) return;
   if (zones.isOpen()) zones.close(true);
-  if (walkP > 0.02) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); }
+  if (scrollY > 2) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); }
   focusId = id; zoneLocked = true; syncLock();
   walk.classList.add('focusing');
   setRack(null);
@@ -387,7 +385,7 @@ async function startShop() {
       background: ASSETS.localClean,
       racks,
       onReady: () => {
-        walk.classList.add('store-on'); applyScroll();
+        walk.classList.add('store-on'); applyScroll(); resetView();
         setTimeout(() => ensureRack().then((rk) => rk.preload((p) => p.rack === 'buzos')).catch(() => {}), 1200);
       },
       onSelect: (id, p) => { if (id === rackId) showPick(p); },
@@ -395,7 +393,7 @@ async function startShop() {
       onInteract: hideHint,
     });
     zones.setPanHook((x) => shop.setPan(x));
-    applyScroll();
+    applyScroll(); resetView();
   } catch (err) {
     console.warn('Local 3D no disponible, queda la foto:', err);
     shop = null;
@@ -538,10 +536,9 @@ zones = createZones({
   onUnzoom: () => {
     if (!shop) return Promise.resolve();
     if (focusId) return shop.animateZoom(shop.rackRect(focusId), uiArea(), 1, reduceMotion ? 0 : 800);
-    if (walkP > 0.02) { applyScroll(); return Promise.resolve(); }
     return shop.animateZoom(null, null, 0, reduceMotion ? 0 : 900);
   },
-  beforeOpen: () => { if (walkP > 0.02 && !focusId) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); } },
+  beforeOpen: () => { if (scrollY > 2 && !focusId) { scrollTo({ top: 0, behavior: 'instant' }); applyScroll(); } },
   hasStage: () => !!shop,
 });
 
@@ -610,7 +607,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   const w = e.target.closest('[data-walk]');
-  if (w) { e.preventDefault(); closeDrawer(); if (zones.isOpen()) zones.close(); if (focusId) unfocus(); $('#perchero').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+  if (w) { e.preventDefault(); closeDrawer(); if (zones.isOpen()) zones.close(); if (focusId) unfocus(); $('#coleccion').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
   const lk = e.target.closest('[data-look]');
   if (lk) zones.open('outfits', { look: lk.dataset.look });
 });
