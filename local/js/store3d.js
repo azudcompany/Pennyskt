@@ -363,6 +363,7 @@ export function createStore(container, { background, racks, onReady, onSelect, o
 
   new ResizeObserver(fit).observe(container);
   fit();
+  window.__storeKick = kick;   // para el grabador: vuelve a dibujar la escena
 
   return {
     // Encuadre: rect en píxeles de la foto, area libre en la pantalla, z de 0 (local entero) a 1 (cerca).
