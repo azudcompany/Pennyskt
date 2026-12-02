@@ -316,3 +316,6 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .result{width:100%;font-size:14px;color:var(--gris)}
 /* compartir */
 .pd-share{margin-top:14px;font-size:14px;font-weight:600;text-decoration:underline;color:var(--gris)}
+
+/* link a la otra propuesta (dos maquetas para comparar) */
+.f-alt{color:var(--manteca);text-decoration:underline;text-underline-offset:3px}
