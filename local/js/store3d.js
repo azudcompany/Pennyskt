@@ -395,7 +395,7 @@ export function createStore(container, { background, racks, onReady, onSelect, o
       active.items.forEach((it) => { if (!active.order.includes(it)) it.pivot.visible = false; it.flipT = 0; it.vel += (Math.random() - 0.5) * 1.4; });
       active.s = active.target = 0; sel(); kick();
     },
-    rackRect: (id) => R[id]?.cfg.frame,
+    rackRect: (id) => (H > W * 1.1 && R[id]?.cfg.frameM) || R[id]?.cfg.frame,
     hold(on) { held = !!on; if (held) { renderer.setAnimationLoop(null); running = false; } else kick(); },
     dispose() { disposed = true; renderer.setAnimationLoop(null); canvas.remove(); renderer.dispose(); },
   };

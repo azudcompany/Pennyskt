@@ -73,13 +73,13 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
 /* controles del perchero: aparecen sobre la misma escena cuando la cámara llegó al perchero */
 .viewer-canvas{display:block;width:100%;height:100%;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y;-webkit-touch-callout:none}
-.rarrow{position:absolute;top:38%;width:52px;height:52px;border-radius:50%;background:rgba(29,27,24,.78);color:#fff;display:grid;place-items:center;z-index:2;transition:background .2s,opacity .4s;opacity:0;pointer-events:none}
+.rarrow{position:absolute;top:calc(40% - var(--lift,0px) / 2);width:52px;height:52px;border-radius:50%;background:rgba(29,27,24,.78);color:#fff;display:grid;place-items:center;z-index:2;transition:background .2s,opacity .4s;opacity:0;pointer-events:none}
 .walk.racking .rarrow{opacity:1;pointer-events:auto}
 .rarrow:hover{background:#000}
 .rarrow.l{left:max(16px,calc(50% - 620px))}.rarrow.r{right:max(16px,calc(50% - 620px))}
 .rack-hint{margin-left:auto;font-size:13px;font-weight:600;color:rgba(255,255,255,.9);background:rgba(29,27,24,.75);padding:8px 14px;border-radius:999px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
 .rack-hint.gone{opacity:0}
-.rack-ui{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:2;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.rack-ui{position:absolute;left:0;right:0;bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--lift,0px));z-index:2;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s,transform .45s,visibility 0s .45s}
 .walk.racking .rack-ui{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
 .rack-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:0 14px 0 8px;border-radius:999px;background:rgba(29,27,24,.75);color:#fff;font-size:14px;font-weight:700;border:1.5px solid rgba(255,255,255,.25)}
 .rack-back svg{width:18px;height:18px}

@@ -58,14 +58,22 @@ function walkProgress() {
   return clamp01(-r.top / (walk.offsetHeight - innerHeight));
 }
 // Lugar libre de la escena arriba del panel de la prenda: ahí tiene que entrar el perchero al acercarse.
+// Arriba se descuenta lo que tapa el header; abajo, el panel (que sube si la escena se sale de la pantalla).
 function uiArea() {
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const top = Math.max(H * 0.45, $('#rackUi').offsetTop - 10);
-  const pad = Math.min(84, H * 0.09);
-  return { x: W * 0.03, y: pad, w: W * 0.94, h: Math.max(120, top - pad) };
+  const W = stage.clientWidth, H = stage.clientHeight, r = stage.getBoundingClientRect();
+  const covered = Math.max(0, $('.hdr').getBoundingClientRect().bottom - r.top);
+  const bottom = Math.max(H * 0.45, $('#rackUi').offsetTop - 10);
+  const top = covered + Math.min(24, H * 0.03);
+  return { x: W * 0.03, y: top, w: W * 0.94, h: Math.max(120, bottom - top) };
+}
+// Al cargar, la escena arranca debajo del aviso y el header y se sale por abajo: el panel del perchero sube lo mismo.
+function setLift() {
+  const lift = Math.max(0, stage.getBoundingClientRect().bottom - innerHeight);
+  walk.style.setProperty('--lift', lift + 'px');
 }
 function applyScroll() {
   walkP = walkProgress();
+  setLift();
   walk.style.setProperty('--p', walkP.toFixed(4));
   walk.classList.toggle('past-copy', walkP > 0.26);
   zones?.setWalk(0, walkP);
