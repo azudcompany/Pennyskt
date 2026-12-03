@@ -164,7 +164,7 @@ export function createRack(container,products,cb={}){
     const it={p,pivot,swing,bar,mesh:null,ang:0,vel:0,angX:0,velX:0,flip:0,flipT:0,ready:false,dim:1,asked:false};
     // Cada prenda se carga recién cuando su sección se muestra (o se precarga).
     it.load=()=>{ if(it.asked) return; it.asked=true;
-    buildGarment(p).then(b=>{ if(disposed) return; if(!b){ progress(); return; } it.mesh=makeMesh(b); if(p.clip){ bar.geometry=clipGeometry(b.w*0.84); bar.position.z=0.03; } it.mesh.userData.it=it; swing.add(it.mesh); it.ready=true; if(++readyCount===1) cb.onReady&&cb.onReady(); progress(); kick(); }).catch(()=>progress()); };
+    buildGarment(p).then(b=>{ if(disposed) return; if(!b){ progress(); return; } it.mesh=makeMesh(b); it.noBar=!!b.model; if(p.clip){ bar.geometry=clipGeometry(b.w*0.84); bar.position.z=0.03; } it.mesh.userData.it=it; swing.add(it.mesh); it.ready=true; if(++readyCount===1) cb.onReady&&cb.onReady(); progress(); kick(); }).catch(()=>progress()); };
     return it;
   });
   let disposed=false;
@@ -213,7 +213,7 @@ export function createRack(container,products,cb={}){
       it.pivot.scale.setScalar(edge);
       if(i!==sel) it.flipT=0;
       it.flip=damp(it.flip,it.flipT,7,dt);
-      const ry=-sg*a*ANG+it.flip; it.pivot.rotation.y=ry; it.bar.visible=Math.cos(ry)>0.05;
+      const ry=-sg*a*ANG+it.flip; it.pivot.rotation.y=ry; it.bar.visible=!it.noBar&&Math.cos(ry)>0.05;   // en las 3D la percha queda adentro: solo asoma el gancho
       const acc=-38*it.ang-4.2*it.vel-railVel*5.5*(1+0.15*ao);
       it.vel+=acc*dt; it.ang=THREE.MathUtils.clamp(it.ang+it.vel*dt,-0.4,0.4);
       const accX=-30*it.angX-4*it.velX+Math.abs(railVel)*0.6; it.velX+=accX*dt; it.angX+=it.velX*dt;
