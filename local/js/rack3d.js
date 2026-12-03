@@ -3,6 +3,9 @@
 // colgada de una percha que se balancea con física de resorte. Renderiza solo cuando algo se mueve.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const RAIL_Y = 1.0, SHOULDER = -0.225, GH = 1.12;
 const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
@@ -77,10 +80,31 @@ function clipGeometry(w){
   const g=new THREE.TubeGeometry(path,60,0.0075,10,false);
   clipCache.set(k,g); return g;
 }
+// Prenda en 3D de verdad (armada en Blender, .glb comprimido): volumen real y la espalda de la foto de atrás.
+let gltf=null;
+function gltfLoader(){
+  if(!gltf){ const d=new DRACOLoader(); d.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/libs/draco/gltf/'); gltf=new GLTFLoader(); gltf.setDRACOLoader(d); }
+  return gltf;
+}
+async function buildModel(p){
+  const g=await gltfLoader().loadAsync(p.model);
+  g.scene.updateMatrixWorld(true);
+  const geos=[], maps=[];
+  g.scene.traverse(o=>{ if(o.isMesh){ const geo=o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); for(const k of Object.keys(geo.attributes)) if(!['position','normal','uv'].includes(k)) geo.deleteAttribute(k); geos.push(geo); maps.push(o.material.map); if(o.material.map) o.material.map.anisotropy=8; } });
+  const geo=mergeGeometries(geos,true);
+  geo.computeBoundingBox(); const bb=geo.boundingBox;
+  const h=p.h??GH*(p.scale||1), k=h/(bb.max.y-bb.min.y);
+  // arriba al centro en el origen, del mismo alto que las prendas planas
+  geo.translate(-(bb.max.x+bb.min.x)/2,-bb.max.y,-(bb.max.z+bb.min.z)/2); geo.scale(k,k,k);
+  const top=p.clip?CLIP_Y+0.012:SHOULDER+(p.neck??0.16)*h;
+  const mat=()=>maps.map(map=>new THREE.MeshPhysicalMaterial({map,roughness:0.92,metalness:0,sheen:0.22,sheenRoughness:0.9,sheenColor:new THREE.Color('#fff3e2')}));
+  return {geo,w:(bb.max.x-bb.min.x)*k,h,y:top,mat,model:true};
+}
 const built=new Map();
 function buildGarment(p){
   if(built.has(p.id)) return built.get(p.id);
   const pr=(async()=>{
+    if(p.model){ try{ return await buildModel(p); }catch(err){ console.warn('Modelo 3D no disponible, va la foto:',err); } }
     const [front,back]=await Promise.all([p.atlas?loadCrop(p.atlas.url,p.atlas.r):loadTex(p.front),loadTex(p.back)]);
     if(!front) return null;
     const asp=front.image.width/front.image.height, h=p.h??GH*(p.scale||1), w=h*asp;
@@ -91,7 +115,9 @@ function buildGarment(p){
   })();
   built.set(p.id,pr); return pr;
 }
-function makeMesh(b){const m=new THREE.Mesh(b.geo,b.mat());m.customDepthMaterial=b.depth;m.castShadow=true;m.receiveShadow=true;m.position.y=b.y;return m}
+function makeMesh(b){const m=new THREE.Mesh(b.geo,b.mat());if(b.depth) m.customDepthMaterial=b.depth;m.castShadow=true;m.receiveShadow=true;m.position.y=b.y;return m}
+// Oscurece un poco las prendas de atrás (una o varias telas por prenda).
+function tint(mesh,c){ const ms=mesh.material; if(Array.isArray(ms)) ms.forEach(x=>x.color.setScalar(c)); else ms.color.setScalar(c); }
 export function webglAvailable(){
   try{ const c=document.createElement('canvas'); return !!(c.getContext('webgl2')||c.getContext('webgl')); }catch(_){ return false; }
 }
@@ -192,7 +218,7 @@ export function createRack(container,products,cb={}){
       it.vel+=acc*dt; it.ang=THREE.MathUtils.clamp(it.ang+it.vel*dt,-0.4,0.4);
       const accX=-30*it.angX-4*it.velX+Math.abs(railVel)*0.6; it.velX+=accX*dt; it.angX+=it.velX*dt;
       it.swing.rotation.z=it.ang*(1-a*0.6); it.swing.rotation.x=it.angX*0.3;
-      if(it.mesh) it.mesh.material.color.setScalar(1-Math.min(ao,2.5)*0.14);
+      if(it.mesh) tint(it.mesh,1-Math.min(ao,2.5)*0.14);
     });
   }
   let last=performance.now();
@@ -289,7 +315,7 @@ export function createViewer(container){
   new ResizeObserver(fit).observe(container);
   return {
     async show(p){ cur=p; const b=await buildGarment(p); if(cur!==p||!b) return; if(mesh) pivot.remove(mesh);
-      mesh=new THREE.Mesh(b.geo,b.mat()); mesh.customDepthMaterial=b.depth; pivot.add(mesh);
+      mesh=new THREE.Mesh(b.geo,b.mat()); if(b.depth) mesh.customDepthMaterial=b.depth; if(b.model) mesh.position.y=b.h/2; pivot.add(mesh);
       rotY=rotT=-0.45; auto=true; vel=0; fit(); start(); },
     side(back){ auto=false; vel=0; const base=Math.round(rotT/(2*Math.PI))*2*Math.PI; rotT=base+(back?Math.PI:0); start(); },
     start, stop
