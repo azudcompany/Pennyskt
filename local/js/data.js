@@ -59,7 +59,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL', 'XXL'], neck: 0.17,
     front: CDN + 'c31bdadc-54fa-43f2-9de6-0de51cced280.webp',
     back: CDN + 'a70a7446-d068-4f5f-a953-f193c2ab02e6.webp',
-    model: CDN + '1328cc30-d1ad-4716-953b-c437bc43b1dc.glb',   // prueba en 3D armada en Blender (Desktop/Penny 3D en la compu de Ciro)
+    model: CDN + '05f738a8-f12f-4164-8df8-d55a2241ef38.glb',   // 3D en Blender con caída de tela y relieve (Desktop/Penny 3D/buzo_astro_v2.blend, compu de Ciro)
     look: TN + 'model-2923c9ca34e89a5b0417912144829102-640-0.webp',
     desc: 'Oversize minimalista para un look relajado. Capucha amplia, bolsillo canguro y terminaciones en rib, con la estampa PENNY SKT.',
   },

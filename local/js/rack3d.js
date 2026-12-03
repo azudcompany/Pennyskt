@@ -90,14 +90,17 @@ async function buildModel(p){
   const g=await gltfLoader().loadAsync(p.model);
   g.scene.updateMatrixWorld(true);
   const geos=[], maps=[];
-  g.scene.traverse(o=>{ if(o.isMesh){ const geo=o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); for(const k of Object.keys(geo.attributes)) if(!['position','normal','uv'].includes(k)) geo.deleteAttribute(k); geos.push(geo); maps.push(o.material.map); if(o.material.map) o.material.map.anisotropy=8; } });
+  g.scene.traverse(o=>{ if(o.isMesh){ const geo=o.geometry.clone(); geo.applyMatrix4(o.matrixWorld); for(const k of Object.keys(geo.attributes)) if(!['position','normal','uv'].includes(k)) geo.deleteAttribute(k); geos.push(geo);
+    const m=o.material; for(const t of [m.map,m.normalMap]) if(t) t.anisotropy=8;
+    maps.push({map:m.map,normalMap:m.normalMap||null,normalScale:m.normalScale?m.normalScale.clone():new THREE.Vector2(1,1)}); } });
   const geo=mergeGeometries(geos,true);
   geo.computeBoundingBox(); const bb=geo.boundingBox;
   const h=p.h??GH*(p.scale||1), k=h/(bb.max.y-bb.min.y);
   // arriba al centro en el origen, del mismo alto que las prendas planas
   geo.translate(-(bb.max.x+bb.min.x)/2,-bb.max.y,-(bb.max.z+bb.min.z)/2); geo.scale(k,k,k);
   const top=p.clip?CLIP_Y+0.012:SHOULDER+(p.neck??0.16)*h;
-  const mat=()=>maps.map(map=>new THREE.MeshPhysicalMaterial({map,roughness:0.92,metalness:0,sheen:0.22,sheenRoughness:0.9,sheenColor:new THREE.Color('#fff3e2')}));
+  // tela: color de la foto + relieve (arrugas, costuras y el rib de puños y cintura)
+  const mat=()=>maps.map(t=>new THREE.MeshPhysicalMaterial({map:t.map,normalMap:t.normalMap,normalScale:t.normalScale,roughness:0.92,metalness:0,sheen:0.22,sheenRoughness:0.9,sheenColor:new THREE.Color('#fff3e2')}));
   return {geo,w:(bb.max.x-bb.min.x)*k,h,y:top,mat,model:true};
 }
 const built=new Map();
