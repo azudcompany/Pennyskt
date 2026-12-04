@@ -168,6 +168,24 @@ export const ATLAS_MODELS = {
   'pantalones-grises-con-cintura-fruncida-f18453d3153d0439f517950162178873': CDN + 'b67d9b47-96bb-4acf-baf8-2a369b1a5d88.glb',   // Loose
   'image-56-31c4f05fb8eadefe7f17962201793164': CDN + '983cfa24-ec72-4ff9-b39a-8591aaa24bd9.glb',                                 // Shelby
   'image-688ee67704912e5e6f17951001273192': CDN + 'd6e153f9-6576-4cff-8f05-783b3e97032c.glb',                                    // Jogging Hanz
+  'camisa-gingham-amarilla-con-logo-pennykt-a66c6b29f5dde014e217960743840125': CDN + '5fb4a56d-ad92-4815-8897-107f557caab7.glb',   // Camisa Grunge amarilla
+  'camisa-de-cuadros-con-logo-rojo-2b851f65854b25770717960733766201': CDN + 'de0bf4ef-ec3d-4d84-bf79-b088544a5a34.glb',   // Camisa Grunge azul
+  'camisa-a-cuadros-roja-y-azul-ce9974484bb2aa26fc17960738138371': CDN + 'c33a8693-b5bc-4a39-a0c0-df1bcec6efce.glb',   // Camisa Grunge blanca
+  'camisa-azul-a-cuadros-con-bordado-rojo-802d15d9f42edeec3d17960744707661': CDN + '278b21ff-733f-4322-9453-b0022e3c36a3.glb',   // Camisa Grunge celeste
+  'camisa-de-cuadros-pennyket-0cd2ee1bf55c72f8e217960736027801': CDN + '6df11a91-2f23-4c50-933c-bc60ce8b636a.glb',   // Camisa Grunge marrón
+  'camisa-a-cuadros-con-bordado-rojo-fd49e47b7ff92cc00c17960727735163': CDN + '458e5042-5713-4748-a76f-8e4fb6a8c979.glb',   // Camisa Grunge roja
+  'camisa-a-cuadros-verde-y-gris-6d9d09a17106e49f2f17960742040674': CDN + 'e15f56a4-c83f-4bb1-aba0-53b32406dd34.glb',   // Camisa Grunge verde
+  'moca-e8af062e147f588a0d17921677046473': CDN + '67773244-5503-477b-8d95-ff4f1fa905d4.glb',   // Malla Moca
+  'nox-7901db1ab0d11e292917922493083125': CDN + '69bc29ed-e5d3-4eaa-a08a-8f337bbc5772.glb',   // Malla Nox
+  'whatsapp-image-2026-11-19-at-11-39-51-am-1-e51746e71cb08a4cb617950993605563': CDN + '91565698-2ddb-4db1-97e0-8647499e6fb0.glb',   // Malla Summer gris
+  'whatsapp-image-2026-11-19-at-11-43-07-am-1-19a9a8f37b47273c8317950994422624': CDN + '863eb028-b9b9-4736-970c-879c66965215.glb',   // Malla Summer azul
+  '3a24059b-7f4c-cf83-1abc-9ac1133e3f81-d8a43aca20eab627e717925143546402': CDN + '9aeef7f0-5878-486a-9cb4-1de3c41ec035.glb',   // Malla Black to Black
+  '3a24059b-76b1-955d-ef6a-7d399395bd4e-a6013f683c8d71928617926902740961': CDN + 'fd72786d-c780-40a2-9368-235f86de9a6d.glb',   // Malla Submarine (espalda armada desde el frente)
+  'tyler-ca965e20f3c3c2704b17924288907464': CDN + '18dfb442-8f43-4731-ad0b-9e04424a886b.glb',   // Malla Tyler
+  '3a24059b-2812-4d16-eca5-ffdb7d21e9c1-1cb9d0af706cb8cc4717926890394617': CDN + '8b32a08f-82fb-40a5-9c01-2f992a35d3af.glb',   // Malla Cornel
+  'whatsapp-image-2026-11-19-at-11-22-23-am-c5ab34d88f8f066b8117950982029468': CDN + '4adbc0b5-fa2b-4166-8187-c3fd43db3d85.glb',   // Bermuda Windy negra
+  'whatsapp-image-2026-11-19-at-11-18-00-am-1-558d6141a93c17ca0217950980249568': CDN + 'a4de5463-b914-42c7-a3ce-fadac59f4995.glb',   // Bermuda Windy verde
+  'whatsapp-image-2026-11-19-at-11-29-04-am-9ae1916cb1608fa22317950986446953': CDN + '78c93ceb-8aa5-40cf-ba82-229911103e69.glb',   // Jort Russell
 };
 // Prendas recortadas de la hoja: [grupo, nombre, color, precio, talles, foto de la tienda, x, y, ancho, alto en la hoja]
 export const ATLAS = [
