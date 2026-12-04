@@ -246,7 +246,7 @@ export function createRack(container,products,cb={}){
   });
   function up(e){
     if(!down) return;
-    if(!down.axis){ const it=pick(e); if(it){ const i=order.indexOf(it); if(i===selIndex()){ if(it.p.back){ it.flipT=it.flipT?0:Math.PI; cb.onFlip&&cb.onFlip(it.flipT!==0); } else cb.onOpen&&cb.onOpen(it.p); } else go(i); kick(); } }
+    if(!down.axis){ const it=pick(e); if(it){ const i=order.indexOf(it); if(i===selIndex()){ if(it.p.back||it.p.model){ it.flipT=it.flipT?0:Math.PI; cb.onFlip&&cb.onFlip(it.flipT!==0); } else cb.onOpen&&cb.onOpen(it.p); } else go(i); kick(); } }
     else { dragging=false; canvas.style.cursor='grab'; let t2=Math.round(s+dragVel*0.18); if(!wrap()) t2=THREE.MathUtils.clamp(t2,0,n()-1); target=t2; sel(); kick(); }
     down=null;
   }

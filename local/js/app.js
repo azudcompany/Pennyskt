@@ -252,7 +252,7 @@ function showPick(p) {
   $('#pkPrice').textContent = money(p.price);
   $('#pkTr').textContent = `${money(transfer(p.price))} con transferencia`;
   $('#pkSizes').innerHTML = sizeHtml(p);
-  $('#pkFlip').hidden = !p.back;
+  $('#pkFlip').hidden = !(p.back || p.model);   // las 3D tienen espalda aunque la tienda no tenga foto
   $('#pkFlip').textContent = 'Ver espalda';
 }
 bindSizes($('#pkSizes'), (s) => { pickSize = s; });
@@ -311,7 +311,7 @@ function setRack(id) {
   $('#rackAll').textContent = `Ver todo (${n})`;
   $('#rackAll').dataset.zoneOpen = r.zone;
   // Tocar la de adelante la da vuelta si tiene espalda (buzos); si no, abre el detalle.
-  const back = RACK_ITEMS[id].some((p) => p.back);
+  const back = RACK_ITEMS[id].some((p) => p.back || p.model);
   $('#rackHint').textContent = COARSE ? `Deslizá para pasar, tocá la de adelante para ${back ? 'verla de espalda' : 'ver el detalle'}`
     : 'Arrastrá para pasar las prendas';
   hintGone = false; $('#rackHint').classList.remove('gone');
@@ -425,7 +425,7 @@ function openDetail(id, view = 'front') {
   $('#pdSizes').innerHTML = sizeButtons(p, null);
   $('#pdDesc').textContent = p.desc;
   $('#pdLook').src = p.look; $('#pdLook').alt = `${p.name} puesto`;
-  $('#pdViews [data-v=back]').hidden = !p.back;
+  $('#pdViews [data-v=back]').hidden = !(p.back || p.model);
   $('#guide').hidden = true;
   $('#combo').innerHTML = PANTS.map((c) => `<div class="cc"><img src="${c.img}" alt="" loading="lazy"><b>${c.name}</b><span class="price">${money(c.price)}</span><button data-p="${c.id}">Sumar</button></div>`).join('');
   openDrawer($('#pd'));
@@ -435,7 +435,7 @@ function openDetail(id, view = 'front') {
   }
   if (viewer) viewer.show(p);
   else $('#pd3d').innerHTML = `<img src="${p.front}" alt="${esc(p.name)}" style="position:absolute;inset:8%;width:84%;height:84%;object-fit:contain">`;
-  setView(view === 'back' && p.back ? 'back' : 'front');
+  setView(view === 'back' && (p.back || p.model) ? 'back' : 'front');
 }
 function clearHash() { if (location.hash.startsWith('#prenda-')) history.replaceState(null, '', location.pathname + location.search); }
 function openFromHash() {
