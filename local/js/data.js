@@ -43,6 +43,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL'], neck: 0.17,
     front: CDN + 'a1a20938-a291-4d20-910f-ce5afa7a3eee.webp',
     back: CDN + 'a9b63af8-a507-4c31-b666-5b9324ad65c3.webp',
+    model: CDN + '12e6f881-7cae-4e82-9653-beed1270890e.glb',   // 3D Blender (Desktop/Penny 3D/penny_buzos.blend)
     look: TN + '_h7a5540-5fb6839651667f703c17887981785650-640-0.webp',
     desc: 'Calce oversize con un diseño moderno y minimalista. Tela de algodón, capucha amplia y bolsillo canguro. Gris melange con estampa frontal en celeste.',
   },
@@ -51,6 +52,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL'], neck: 0.1,
     front: CDN + '99e76b75-ddd9-430c-8a79-f625abd179c6.webp',
     back: CDN + '8d97e34a-a269-4015-b831-57ac6f51a149.webp',
+    model: CDN + '2813c924-d790-4f4f-a4f4-34d2da45bbd7.glb',   // 3D Blender (Desktop/Penny 3D/penny_buzos.blend)
     look: TN + '_h7a0544-0e34f12721548b027d17887974464964-640-0.webp',
     desc: 'Calce oversize, cuello alto con cierre corto al frente. Estampas en contraste, costura horizontal y terminaciones en rib.',
   },
@@ -75,6 +77,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL'], neck: 0.1,
     front: CDN + '52421398-1459-4f4c-8a36-0c57e1052b56.webp',
     back: CDN + '64d1fbb0-ed6b-4e23-a80b-304f6f262aba.webp',
+    model: CDN + 'ed2190e0-0a2f-47c0-841c-88afa8666115.glb',   // 3D Blender (Desktop/Penny 3D/penny_buzos.blend)
     look: TN + '_h7a1155-99993864c695acb68117887971815029-640-0.webp',
     desc: 'Calce oversize color manteca, cuello alto con cierre corto, estampas negras, costura horizontal y terminaciones en rib.',
   },
@@ -90,6 +93,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL', 'XXL'], neck: 0.17,
     front: CDN + '2a547045-01e3-407a-add6-7d9f02bbca65.webp',
     back: CDN + 'ba252a64-afd6-4acb-8486-4f15856abd06.webp',
+    model: CDN + 'be7d6648-442b-4523-96cf-d98326646b98.glb',   // 3D Blender (Desktop/Penny 3D/penny_buzos.blend)
     look: TN + 'azul-b86b9a3a384c6247a217912126199664-640-0.webp',
     desc: 'Hoodie oversize de tela suave al tacto, capucha, bolsillo canguro, terminaciones en rib y estampas al frente en contraste.',
   },
@@ -98,6 +102,7 @@ export const PRODUCTS = [
     sizes: ['S', 'M', 'L', 'XL'], neck: 0.17,
     front: CDN + '401801d0-725d-4464-a41c-e8c841c22c76.webp',
     back: CDN + '43c3e48c-47b9-47c5-bd04-6dc8912c17cc.webp',
+    model: CDN + '8a6d038f-502e-45d9-8cb3-d36ba39efb8b.glb',   // 3D Blender (Desktop/Penny 3D/penny_buzos.blend)
     look: TN + '3a2405b0-8c80-d02b-e3e8-f54d4bb46b18-1b92d5dff15b0437fb17925398460981-640-0-fc8d124f5ab5875abc17932199292728-640-0.webp',
     desc: 'Buzo oversize negro con efecto lavado, capucha, bolsillo canguro y bordado tono sobre tono al frente.',
   },
