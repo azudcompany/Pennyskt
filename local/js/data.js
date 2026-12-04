@@ -69,6 +69,7 @@ export const PRODUCTS = [
     id: 'restlessness', cat: 'campera', name: 'Campera Restlessness', color: 'Gris melange', price: 110500,
     sizes: ['S', 'M', 'L', 'XL'], neck: 0.17,
     front: CDN + '548d363f-e61e-4ab4-8fd5-7ef58e947cea.webp', back: null,
+    model: CDN + '7e45f475-260f-4fc7-884c-ea6e95436ecd.glb',   // 3D Blender; espalda armada desde el frente sin estampa (no hay foto de atrás)
     look: TN + '3a2405a8-fac4-8c79-80d6-afe9121604b6-b9f146ad35a1851d7b17926246939952-640-0.webp',
     desc: 'Campera oversize con capucha, logo RESTLESSNESS en relieve, cierre completo, bolsillos canguro y puños elastizados.',
   },
@@ -85,6 +86,7 @@ export const PRODUCTS = [
     id: 'campera-vintage', cat: 'campera', name: 'Campera Vintage', color: 'Marrón', price: 110456,
     sizes: ['M', 'L', 'XL'], neck: 0.17,
     front: CDN + '724bb52d-9588-41b4-95c4-546fb37728b5.webp', back: null,
+    model: CDN + '97cdafa9-f29e-47d6-b4c9-9613682f457b.glb',   // 3D Blender; espalda armada desde el frente sin estampa (no hay foto de atrás)
     look: TN + '3a2405b0-2884-badd-19ba-6cdc3408d437-7f01e6e2f01d662c3f17926253001846-640-0.webp',
     desc: 'Campera oversize con capucha, cierre metálico, bolsillos y un bordado sutil en el pecho.',
   },
