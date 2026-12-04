@@ -3,6 +3,7 @@
 // nunca se cambia de escenario. three.js r186.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadGarment, garmentMaterials } from './models.js';
 
 export const IW = 2688, IH = 1520;              // tamaño de la foto
 const FOV = 45;                                  // cámara virtual de la foto (vertical)
@@ -181,7 +182,27 @@ export function createStore(container, { background, racks, onReady, onSelect, o
       it.swing.add(hanger, mesh);
       it.mesh = mesh; it.hanger = hanger; it.ready = true;
       doneOne();
+      if (p.model) toModel(it, h, top, bottom);
     });
+  }
+  // Primero se ve la foto recortada; cuando llega el modelo 3D de la prenda, la reemplaza en el mismo lugar.
+  // En el caño de la pared van apretadas, así que el espesor se achica un poco para que no se metan una en otra.
+  function toModel(it, h, top, bottom) {
+    loadGarment(it.p.model).then((g) => {
+      if (disposed) return;
+      const cfg = it.rk.cfg;
+      const mesh = new THREE.Mesh(g.geo, garmentMaterials(g.maps, { roughness: 0.95, sheen: 0.15 }));
+      const tint = new THREE.Color(cfg.tint || '#f6ece0');
+      mesh.material.forEach((m) => m.color.copy(tint));
+      mesh.scale.set(h, h, h * (cfg.type === 'wall' ? 0.72 : 0.9));
+      mesh.position.y = top;
+      mesh.userData.it = it;
+      const old = it.mesh;
+      it.swing.remove(old); old.geometry.dispose(); old.material.dispose();
+      it.swing.add(mesh); it.mesh = mesh;
+      if (!bottom) it.hanger.visible = false;        // la percha queda adentro del buzo
+      kick();
+    }).catch((err) => console.warn('Modelo 3D no disponible, queda la foto:', err));
   }
 
   /* ---------- dónde va cada prenda ---------- */
