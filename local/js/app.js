@@ -1,7 +1,7 @@
 // Tienda Penny SKT: local con zonas, perchero, detalle, bolsa.
 // El perchero 3D se carga aparte (js/rack3d.js) y si no puede arrancar se usa una fila de prendas en 2D.
 // Las zonas del local (botones sobre la foto) viven en js/zones.js; el catálogo real en js/catalog.js.
-import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT, RACK_GEO, ATLAS, ZONES } from './data.js';
+import { ASSETS, PRODUCTS, PANTS, SIZES, CATEGORIES, FREE_SHIPPING, TRANSFER_DISCOUNT, RACK_GEO, ATLAS, ATLAS_MODELS, ZONES } from './data.js';
 import { ITEMS, itemById, itemsOf, img, sortSizes, CAT_LABEL, OUTFITS, ensureItem } from './catalog.js';
 import { createZones } from './zones.js';
 
@@ -231,7 +231,8 @@ for (const [grp, name, color, price, sizes, photo, x, y, w, h] of ATLAS) {
   // Alto real aproximado (el buzo mide 1.12): bermudas y mallas cuelgan de broches, igual que los pantalones.
   RACK_ITEMS[rack].push({ id: `${grp}-${x}-${y}`, itemId: id, vi, cat, name, color, price, sizes: sz, rack,
     atlas: { url: ASSETS.atlas, r: [x, y, w, h] }, neck: 0.1,
-    h: { camisas: 1.05, pantalones: 1.32, mallas: 0.62, bermudas: 0.7 }[grp], clip: grp !== 'camisas' });
+    h: { camisas: 1.05, pantalones: 1.32, mallas: 0.62, bermudas: 0.7 }[grp], clip: grp !== 'camisas',
+    model: ATLAS_MODELS[photo] });
 }
 const RACK_ALL = Object.values(RACK_ITEMS).flat();
 let current = null;

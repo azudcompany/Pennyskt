@@ -160,6 +160,15 @@ export const RACK_GEO = {
   pantalones: { type: 'free', A: [1120, 740, 3.3], B: [1520, 740, 3.3], sp1: 0.22, sp2: 0.05, ang: 1.12, h: 0.75, hanger: 'clip', stand: 0.91,
     frame: { x: 1080, y: 690, w: 480, h: 470 }, frameM: { x: 1130, y: 690, w: 380, h: 540 } },
 };
+// Modelos 3D (Blender, Desktop/Penny 3D/penny_prendas.blend) de las prendas de la hoja, por foto de la tienda.
+export const ATLAS_MODELS = {
+  '4dc59a90-69a3-4398-a634-726f7e8aceae-17427e051df5e4c9c317933728603432': CDN + 'ad0b046d-af05-43e3-b6cc-85ddf52ac275.glb',   // Milano gris
+  'duet-marron-9e76178bfcca5dc58317933726170011': CDN + '07f8bca6-ab2e-45ed-8981-412dfb37449b.glb',                              // Milano marrón
+  'sastrero-duet-7675ed945ad408952417933720990543': CDN + 'd19dd0ab-951e-46fd-b7e8-dbdf346f7b91.glb',                            // Milano negro
+  'pantalones-grises-con-cintura-fruncida-f18453d3153d0439f517950162178873': CDN + 'b67d9b47-96bb-4acf-baf8-2a369b1a5d88.glb',   // Loose
+  'image-56-31c4f05fb8eadefe7f17962201793164': CDN + '983cfa24-ec72-4ff9-b39a-8591aaa24bd9.glb',                                 // Shelby
+  'image-688ee67704912e5e6f17951001273192': CDN + 'd6e153f9-6576-4cff-8f05-783b3e97032c.glb',                                    // Jogging Hanz
+};
 // Prendas recortadas de la hoja: [grupo, nombre, color, precio, talles, foto de la tienda, x, y, ancho, alto en la hoja]
 export const ATLAS = [
   ["camisas", "Camisa Grunge", "Amarillo", 55900, "L XL XXL M", "camisa-gingham-amarilla-con-logo-pennykt-a66c6b29f5dde014e217960743840125", 12, 12, 579, 600],
